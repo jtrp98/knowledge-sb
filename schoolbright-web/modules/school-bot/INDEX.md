@@ -11,7 +11,7 @@ requested_by: [school-bot]
 
 # เว็บครู School Bot (สารบัญ module)
 
-**ตำแหน่ง implementation ปัจจุบัน** อยู่ใต้ [frontend ของ sb-web-school-robot](../../../../target/sb-web-school-robot/frontend/README.md) ดู [คู่มือเว็บครู](../../../../target/sb-web-school-robot/docs/teacher-web.md) และ [หน้า /management](../../../../target/sb-web-school-robot/frontend/app/management/page.tsx) ค่า `target` ในหัวไฟล์อ้างโปรเจกต์ของข้อกำหนดเดิมใน `schoolbright-web`
+**ตำแหน่ง implementation ปัจจุบัน** อยู่ใต้ [frontend ของ sb-web-school-robot](../../../../target/sb-web-school-robot/frontend/README.md) ดู [คู่มือเว็บครู](../../../../target/sb-web-school-robot/docs/guides/teacher-setup.md) และ [หน้า /management](<>) ค่า `target` ในหัวไฟล์อ้างโปรเจกต์ของข้อกำหนดเดิมใน `schoolbright-web`
 
 เป้าหมาย: ครูในโรงเรียนลูกค้า SchoolBright ใช้เว็บ (แยกจากแอป) ดูความคืบหน้าและคะแนน Quiz รายเทอม/รายปี จัดตามห้อง · ตั้งค่า · แก้ปัญหาหุ่น · ไม่ใช้มาสคอต · ไม่แสดงงาน Arm/Block
 
@@ -21,12 +21,12 @@ requested_by: [school-bot]
 
 | ไฟล์ | อ่านเมื่อ |
 |---|---|
-| [shared/requirements.md](shared/requirements.md) | ต้องรู้ว่าต้องทำอะไร (R#, กฎ, edge case) |
-| [shared/oq.md](shared/oq.md) | ต้องรู้ว่ามีอะไรยังไม่ตัดสิน |
-| [design/feasibility.md](design/feasibility.md) | ตรวจ logic / ดูเงื่อนไขจาก role 2 (สารบัญ + ทั่วไป) |
+| [shared/requirements.md](./shared/requirements.md) | ต้องรู้ว่าต้องทำอะไร (R#, กฎ, edge case) |
+| [shared/oq.md](./shared/oq.md) | ต้องรู้ว่ามีอะไรยังไม่ตัดสิน |
+| [design/feasibility.md](./design/feasibility.md) | ตรวจ logic / ดูเงื่อนไขจาก role 2 (สารบัญ + ทั่วไป) |
 | feasibility/R1.md–R8.md | รายละเอียดหน้าจอ สถานะ ข้อมูล ประเด็น DEV-Q ของแต่ละ R# |
 | design/ | แก้หรือตรวจ design (ยังว่าง) |
-| [design/review.md](design/review.md) | ดูผลตรวจ |
+| [design/review.md](./design/review.md) | ดูผลตรวจ |
 | handoff.md | ส่งต่อ dev (ยังไม่มี) |
 
 ## Canvas

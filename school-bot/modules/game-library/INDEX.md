@@ -16,15 +16,15 @@ os: [windows, mac]
 
 | ไฟล์ | อ่านเมื่อ |
 |---|---|
-| [shared/requirements.md](shared/requirements.md) | ต้องรู้ว่าต้องทำอะไร (R#, กฎ, edge case) |
-| [shared/oq.md](shared/oq.md) | ต้องรู้ว่ามีอะไรยังไม่ตัดสิน |
-| [design/feasibility.md](design/feasibility.md) | ตรวจ logic / ดูเงื่อนไขจาก role 2 (สรุป + ทุก R# + ทั่วไป: RSK-11, module ที่พึ่งพา, ตารางสถานะ, DS gap, R# ที่ควรแก้) |
-| [design/feasibility/R1.md](design/feasibility/R1.md) | ชั้นแนะนำต่อเกม, 13 เกมกับ RSK-11, ไม่รู้ชั้น |
-| [design/feasibility/R5.md](design/feasibility/R5.md) | ด่านวันนี้: seed/รุ่นโปรแกรม, ทางแก้อ้างอิง, ขอบวัน |
-| [design/feasibility/R6.md](design/feasibility/R6.md) | ใบ้ 3 ขั้นต่อ world, สถิติดีสุด, หน้าจบ, a11y เกมเวลาจริง |
-| [design/feasibility/R8.md](design/feasibility/R8.md) | ข้อขัดโหลดผลไม่ได้ ↔ ออฟไลน์, ช่องทางอัปเดตด่าน, สถานะที่ขาด, sync |
+| [shared/requirements.md](./shared/requirements.md) | ต้องรู้ว่าต้องทำอะไร (R#, กฎ, edge case) |
+| [shared/oq.md](./shared/oq.md) | ต้องรู้ว่ามีอะไรยังไม่ตัดสิน |
+| [design/feasibility.md](./design/feasibility.md) | ตรวจ logic / ดูเงื่อนไขจาก role 2 (สรุป + ทุก R# + ทั่วไป: RSK-11, module ที่พึ่งพา, ตารางสถานะ, DS gap, R# ที่ควรแก้) |
+| [design/feasibility/R1.md](./design/feasibility/R1.md) | ชั้นแนะนำต่อเกม, 13 เกมกับ RSK-11, ไม่รู้ชั้น |
+| [design/feasibility/R5.md](./design/feasibility/R5.md) | ด่านวันนี้: seed/รุ่นโปรแกรม, ทางแก้อ้างอิง, ขอบวัน |
+| [design/feasibility/R6.md](./design/feasibility/R6.md) | ใบ้ 3 ขั้นต่อ world, สถิติดีสุด, หน้าจบ, a11y เกมเวลาจริง |
+| [design/feasibility/R8.md](./design/feasibility/R8.md) | ข้อขัดโหลดผลไม่ได้ ↔ ออฟไลน์, ช่องทางอัปเดตด่าน, สถานะที่ขาด, sync |
 | design/ | แก้หรือตรวจ design (เลือกไฟล์ D# จากตาราง Design) |
-| [design/review.md](design/review.md) | ดูผลตรวจ |
+| [design/review.md](./design/review.md) | ดูผลตรวจ |
 | handoff.md | ส่งต่อ dev (มีเมื่อทำ handoff แล้ว) |
 
 ## Canvas

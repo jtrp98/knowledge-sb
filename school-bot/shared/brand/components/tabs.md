@@ -22,7 +22,7 @@ owner: design
 ## tab ไอคอนล้วน (โหมด บล็อก | โค้ด ในส่วนหัว)
 
 - 44×44 ไอคอน `icon-md` · ไม่มีข้อความบนจอ · `aria-label` + tooltip ใต้ปุ่ม ขึ้นตอน hover/focus-visible · สถานะอื่นเหมือนข้างบน
-- เปลี่ยนโหมดที่ต้องยืนยัน: popover ยืนยันใต้ tab ([popover.md](popover.md))
+- เปลี่ยนโหมดที่ต้องยืนยัน: popover ยืนยันใต้ tab ([popover.md](./popover.md))
 
 ## รายการนำทางแนวตั้ง (เช่น แถบหมวดบล็อก)
 

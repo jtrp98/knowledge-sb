@@ -15,7 +15,7 @@ owner: spec
 
 ## ข้อที่ผู้ใช้เลือก
 
-- เลือกทาง A ใน [Gateway integration Rev1](../../build/design/gateway-integration-001.md): ตรวจกลุ่มสิทธิ์ฝั่ง server เพื่อรักษาสิทธิ์แอดมินโรงเรียนเดิม และคง super admin เดิม
+- เลือกทาง A ใน [Gateway integration Rev1](../../modules/app-shell/build/contracts/gateway-integration-001.md): ตรวจกลุ่มสิทธิ์ฝั่ง server เพื่อรักษาสิทธิ์แอดมินโรงเรียนเดิม และคง super admin เดิม
 - ไม่เลือกทาง JWT-only ที่จะทำให้สมาชิกกลุ่มแอดมินโรงเรียนปกติซึ่งได้ IsAdmin=0 ไม่ได้รับสิทธิ์จัดการ SchoolBot
 - เป็นข้อยุติแหล่ง is_admin ที่ถามในรอบ002 ไม่ถามทางเลือกนี้ซ้ำ
 

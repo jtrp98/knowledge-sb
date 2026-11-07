@@ -2,7 +2,7 @@
 
 > แก้ล่าสุด 2026-11-02 · แก้โดย inspect · ขอโดย ผู้ใช้ (เรียบเรียงตามกติกาเอกสารใหม่ ความหมายไม่เปลี่ยน)
 
-ใช้ร่วมกับ [ชุดข้อมูล API](tp-002-fixture-api-001.md) และ [แผนหลัก](tp-002-fixture-plan-001.md) ทุกผลจริงยัง NOT_RUN
+ใช้ร่วมกับ [ชุดข้อมูล API](./tp-002-fixture-api-001.md) และ [แผนหลัก](./tp-002-fixture-plan-001.md) ทุกผลจริงยัง NOT_RUN
 
 ## การเตรียมและกระตุ้นเหตุการณ์
 
@@ -13,7 +13,7 @@
 - FX-05b: spoof tenant/identity/profile/channel ใน request และถอน assignment หลัง read ก่อน commit ผ่าน barrier; trusted session คงเป็น authority. วัด response body/list/detail/error ไม่มี marker/ชื่อ/คะแนนของขอบเขตต้องห้าม, downstream result reads และ committed mutations=0 เมื่อถูกปฏิเสธ; positive control ต้องอ่านได้เพื่อกัน fake ที่ deny ทุกคำขอ
 - FX-05c: สลับ resolver เป็น unavailable/ambiguous ก่อนอ่านและก่อน commit; ตรวจ fail closed ตามตาราง ไม่ใช้ cache/query เปิดสิทธิ์; ผลเดิมไม่เปลี่ยน. teacher ban ในงานนี้หมายถึงไม่ assigned/ถูกถอนสิทธิ์ตาม [AC-039-05 (ครูขอดูรายชื่อหรือผลนักเรียนนอกที่ได้รับมอบหมาย…)](../../modules/quiz/shared/requirements/req-039.md) ไม่เพิ่มนโยบาย ban บัญชีใหม่
 - แยก fake receipt กับหลักฐาน DB จริง; E-API เก็บ sanitized request/outcome/correlation + dataset hash + counts/audit/fault point โดยไม่มี token/key หรือข้อมูลจริง. transport จริงต้องรอ HTTP API Gateway→gRPC SchoolBot service mapping ตาม index; ไม่กำหนด RPC/error ใหม่
-- export parity/coexistence/score writer/crash และ lease worker ของคะแนนอยู่ที่ [TP-003](tp-003-grade-fixture-plan-001.md); FX-04 เป็น Project import เท่านั้น ไม่ปิด grade gates
+- export parity/coexistence/score writer/crash และ lease worker ของคะแนนอยู่ที่ [TP-003](./tp-003-grade-fixture-plan-001.md); FX-04 เป็น Project import เท่านั้น ไม่ปิด grade gates
 
 ## คำย่อ
 

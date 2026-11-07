@@ -58,4 +58,4 @@ Persisted state: server lease/domain/success audit/result เท่า baseline 
 ## หลักฐาน
 
 - [REQ-034 (ตรวจออนไลน์และสิทธิ์สามวัน)](../../modules/app-shell/shared/requirements/req-034.md)
-- [H-LIC/H-OBS/H-GATE](traceability-001-license-host-setup.md), [DES-002 Rev4](../design/des-002.md)
+- [H-LIC/H-OBS/H-GATE](../../modules/app-shell/build/test-plan/traceability-001-license-host-setup.md), [DES-002 Rev4](../../modules/app-shell/build/contracts/des-002.md)

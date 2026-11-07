@@ -101,7 +101,7 @@ owner: design
 | `space-12` | 48px |
 
 - ใช้กับ padding margin gap ทุกจุด · 1–2px ใช้ได้เฉพาะความหนาขอบและระยะของ ring
-- โครงหน้าจอแอป: ดู [components/layout.md](components/layout.md)
+- โครงหน้าจอแอป: ดู [components/layout.md](./components/layout.md)
 
 ## มุม ขอบ เงา
 
@@ -125,7 +125,7 @@ owner: design
 - **`outline: 3px solid` `action-primary` · `outline-offset: 2px` ทุก control ที่โฟกัสได้** (ปุ่ม tab ชิป ชื่องาน การ์ด ช่องพิมพ์) ผ่าน `:focus-visible` — ไม่มีสีอื่น
 - **แสดงเฉพาะเมื่อมาจากคีย์บอร์ด** · คลิก/แตะด้วยเมาส์ = ไม่มีวง (ช่องพิมพ์ต้องจำ modality ล่าสุด keydown vs pointerdown เพราะเบราว์เซอร์นับคลิกช่องพิมพ์เป็น focus-visible)
 - บนปุ่มพื้น `action-primary` ต้องคง offset 2 ให้มีช่องพื้นหลังคั่น
-- ช่องพิมพ์: ดู [components/input.md](components/input.md)
+- ช่องพิมพ์: ดู [components/input.md](./components/input.md)
 - focus ring ≠ Attention Ring (focus = ตำแหน่งคีย์บอร์ด เส้นนิ่ง · Attention Ring = ชี้สิ่งที่ต้องทำต่อ กะพริบ)
 
 ## ชั้น (z-index)
@@ -169,7 +169,7 @@ popover ที่ชี้ปุ่มในแถบล่างเปิดข
 
 - **ห้าม emoji และอักขระสัญลักษณ์แทนไอคอนทุกชนิด** (D-20) — โปรแกรมรันบน Windows ฟอนต์ของเครื่องวาดไม่ตรงแบบ
 - ชุดฐาน **Lucide** (ISC) · viewBox 0 0 24 24 · เส้น **2.4** ค่าเดียว · สี `currentColor` · ไอคอนเฉพาะหุ่น (แขน มือคีบ ข้อต่อ ท่าชุด พอร์ต USB) วาดเพิ่มในสไตล์เดียวกัน
-- ชุดทึบ (`fill=currentColor`) ใช้เฉพาะไอคอนควบคุมบนหัวบล็อก (เฟือง, ?) ของ block-lab — ดู [components/block.md](components/block.md)
+- ชุดทึบ (`fill=currentColor`) ใช้เฉพาะไอคอนควบคุมบนหัวบล็อก (เฟือง, ?) ของ block-lab — ดู [components/block.md](./components/block.md)
 
 | Token | ขนาด | คู่กับ |
 |---|---|---|

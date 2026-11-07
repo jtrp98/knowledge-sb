@@ -15,7 +15,7 @@ owner: design
 
 ## ช่องแก้ชื่อ
 
-- พื้น `action-primary-subtle` · `radius-sm` · 16/700 · maxLength 30 · `aria-label` "ชื่องาน" · ไม่มีเส้นล่าง (focus ตาม [input.md](input.md))
+- พื้น `action-primary-subtle` · `radius-sm` · 16/700 · maxLength 30 · `aria-label` "ชื่องาน" · ไม่มีเส้นล่าง (focus ตาม [input.md](./input.md))
 - คลิก = เข้าโหมดแก้ · Enter = บันทึกชื่อ · Esc = ยกเลิก · blur = บันทึก · ตัดช่องว่างหัวท้าย
 - ชื่อว่าง = คงชื่อเดิม (ไม่มีข้อความ) · ไม่ตรวจชื่อซ้ำ · Esc แล้ว blur ต้องไม่บันทึกซ้ำ
 

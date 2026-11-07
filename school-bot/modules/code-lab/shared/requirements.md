@@ -7,5 +7,5 @@ owner: spec
 
 ### R1 Code Lab: เขียนและรันโปรแกรม
 
-[REQ-025 และ AC เดิม](requirements/req-025.md) · สถานะ DRAFT ตามทะเบียนเดิม
+[REQ-025 และ AC เดิม](./requirements/req-025.md) · สถานะ DRAFT ตามทะเบียนเดิม
 

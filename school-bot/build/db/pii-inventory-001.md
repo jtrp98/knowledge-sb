@@ -4,7 +4,7 @@
 
 ทะเบียนนี้จำแนก PII (Personally Identifiable Information หรือข้อมูลที่ระบุบุคคลได้) จากร่าง DDL (Data Definition Language) และความหมายฟิลด์ ขอบเขตหลักฐานฉบับที่ใช้ตรวจอยู่ท้ายไฟล์
 ขอบเขต: เฉพาะคอลัมน์ที่เป็น PII/identifier ของบุคคล — คอลัมน์อื่นไม่ลิสต์ · ปิดท้ายด้วย flag ส่งต่อ jpo
-ตอบ finding: [SEC001-010](../security.md) (data inventory/retention/masking ของข้อมูลผู้เยาว์ — ผู้รับผิดชอบ [DBA-002 (Core DDL)](../plan/index.md) และ [DBA-005 (Learning DDL)](../plan/index.md) ตามการส่งต่อใน security.md)
+ตอบ finding: [SEC001-010](../security/security.md) (data inventory/retention/masking ของข้อมูลผู้เยาว์ — ผู้รับผิดชอบ [DBA-002 (Core DDL)](../plan/index.md) และ [DBA-005 (Learning DDL)](../plan/index.md) ตามการส่งต่อใน security.md)
 
 ## 1. สรุปก่อนรายละเอียด
 
@@ -21,7 +21,7 @@
 
 ## 3. รายคอลัมน์
 
-อ่าน [ตารางจำแนก PII รายคอลัมน์](pii-inventory-001-columns.md) ซึ่งเก็บรายการคอลัมน์เดิมครบ รวมตารางที่ไม่มี PII เฉพาะตัว
+อ่าน [ตารางจำแนก PII รายคอลัมน์](./pii-inventory-001-columns.md) ซึ่งเก็บรายการคอลัมน์เดิมครบ รวมตารางที่ไม่มี PII เฉพาะตัว
 
 ## 4. ตารางที่เก็บข้อมูลเด็ก
 
@@ -45,7 +45,7 @@
 
 ## 5. ข้อพิจารณาที่ต้องส่งต่อ
 
-อ่าน [ข้อพิจารณา F1–F8](pii-inventory-001-considerations.md) เรื่องการระบุตัวตน ข้อมูลผู้เยาว์ free-text, JSON, credential และ retention
+อ่าน [ข้อพิจารณา F1–F8](./pii-inventory-001-considerations.md) เรื่องการระบุตัวตน ข้อมูลผู้เยาว์ free-text, JSON, credential และ retention
 
 ## ยังไม่ยืนยัน
 

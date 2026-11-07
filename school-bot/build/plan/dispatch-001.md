@@ -2,15 +2,15 @@
 
 > บริบท runner เดิม — หมายเหตุการอ่าน 2026-11-05: เนื้อหา คิว สถานะและ routing ด้านล่างเป็นบันทึกตามวันที่เดิม ไม่ใช่คำสั่ง dispatch ของ BAAN 0.29.0 อ่าน [วิธีใช้ BAAN ปัจจุบัน](../../../README.md#baan-0290) ก่อนนำไปใช้; คงมติ/เงื่อนไขเดิม ไม่สั่ง rerun หรืออนุมัติ fallback จากหมายเหตุนี้
 
-Precedence065 (2026-10-26): คิว/routing ปัจจุบันใช้ [queue-004](queue-004.md) และ [owner-packet-001](owner-packet-001.md). first wave/รายการเตรียมงาน/ยอด180AC-pending110ด้านล่างเป็นฐานประวัติ ไม่ใช่คำสั่ง rerun. ปัจจุบัน44REQ/185AC/80TP/110tasks/15verified/95pending/8phases/17gates. รอบ062เอกสารก่อน: UX005/007→check→คนเซ็น; owner packetพร้อมส่ง. t0/t1/t2=codex, t3/t4/t5=agy --no-fallback ไม่ใช้native subagent. คงDAG/effort/owner/tier/gates; ไม่dispatch implementation/SQL/deployก่อนprerequisites.
+Precedence065 (2026-10-26): คิว/routing ปัจจุบันใช้ [queue-004](./queue-004.md) และ [owner-packet-001](./owner-packet-001.md). first wave/รายการเตรียมงาน/ยอด180AC-pending110ด้านล่างเป็นฐานประวัติ ไม่ใช่คำสั่ง rerun. ปัจจุบัน44REQ/185AC/80TP/110tasks/15verified/95pending/8phases/17gates. รอบ062เอกสารก่อน: UX005/007→check→คนเซ็น; owner packetพร้อมส่ง. t0/t1/t2=codex, t3/t4/t5=agy --no-fallback ไม่ใช้native subagent. คงDAG/effort/owner/tier/gates; ไม่dispatch implementation/SQL/deployก่อนprerequisites.
 
 ## Waiting on Human ก่อนคิว
 
-เริ่มรายงานด้วย [Waiting on Human](gates-001.md) ทั้งหมด โดยระบุ Task / Reference / Reason / ผู้เตรียม / ผู้ตัดสินที่ยังขาด ห้ามสะสม implementation หลังคำถามที่ตัวงานพึ่งพาค้างอยู่ งานเตรียมหลักฐานและสายที่ไม่พึ่งคำตอบเดินต่อได้
+เริ่มรายงานด้วย [Waiting on Human](./gates-001.md) ทั้งหมด โดยระบุ Task / Reference / Reason / ผู้เตรียม / ผู้ตัดสินที่ยังขาด ห้ามสะสม implementation หลังคำถามที่ตัวงานพึ่งพาค้างอยู่ งานเตรียมหลักฐานและสายที่ไม่พึ่งคำตอบเดินต่อได้
 
 ## First wave
 
-Precedence 051 (2026-10-24): ใช้ [queue-003](queue-003.md) ฉบับ051 และrole_aliasesเป็นคิวปัจจุบัน; queue-002 เป็นประวัติ. รอบนี้ Codex/docs-only ไม่ dispatch implementation/SQL/deploy.
+Precedence 051 (2026-10-24): ใช้ [queue-003](./queue-003.md) ฉบับ051 และrole_aliasesเป็นคิวปัจจุบัน; queue-002 เป็นประวัติ. รอบนี้ Codex/docs-only ไม่ dispatch implementation/SQL/deploy.
 
 12 งานต่อไปนี้ไม่มี task dependency หรือ gate precondition จึงพร้อมสำหรับการเตรียมงานตามบทบาท ยังไม่ได้ dispatch จากการรับแผนนี้
 
@@ -49,11 +49,11 @@ Hardware มีผู้ควบคุมหนึ่งคนต่ออุ�
 - QA logic เริ่มรายสายเมื่อ dependencies พร้อม แยก source-built hardware บน Windows/Intel/ARM จาก signed installer acceptance; packaging/signing/QA/Security ต้องผูก RC hashes รุ่นเดียวกัน
 - PM-001 รวบรวม release pack หลัง dependencies ส่งหลักฐานจริง; PM-002 ประสานคนส่งมอบหลัง G-SEC/G-QA/G-RELEASE ไม่ใช้ verified เป็น released
 
-รายการนี้อธิบายเส้นทางสำคัญ ไม่แทน depends_on/gate_ids ของ [canonical JSON](tasks-001.json) Gate อาจต้องใช้หลักฐานจากงานที่ไม่ใช่ task predecessor โดยตรง ต้องตรวจ close_evidence ด้วย
+รายการนี้อธิบายเส้นทางสำคัญ ไม่แทน depends_on/gate_ids ของ [canonical JSON](./tasks-001.json) Gate อาจต้องใช้หลักฐานจากงานที่ไม่ใช่ task predecessor โดยตรง ต้องตรวจ close_evidence ด้วย
 
 ## Routing หลังส่งงาน
 
-ใช้ [routing ปัจจุบัน](queue-003.md) ตาม precedence051 (2026-10-24); ทุก role ส่งผู้คุม ไม่เรียก role ต่อกันเอง; [routing เดิม](https://github.com/jtrp98/knowledge-sb/blob/686555d4414039f1991d23085b94bd94eceebc23/school-bot/plan/archive/dispatch-routing-20261021.md) เก็บเป็นประวัติ Owner resolveตามrole_aliases
+ใช้ [routing ปัจจุบัน](./queue-003.md) ตาม precedence051 (2026-10-24); ทุก role ส่งผู้คุม ไม่เรียก role ต่อกันเอง; [routing เดิม](https://github.com/jtrp98/knowledge-sb/blob/686555d4414039f1991d23085b94bd94eceebc23/school-bot/plan/archive/dispatch-routing-20261021.md) เก็บเป็นประวัติ Owner resolveตามrole_aliases
 
 ## Effort และข้อจำกัด
 

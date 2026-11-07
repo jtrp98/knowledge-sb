@@ -2,13 +2,13 @@
 
 > Rev 1 · แก้ล่าสุด 2026-11-03 · แก้โดย inspect · ขอโดย ผู้ใช้ (ใบงาน 097 — แยกเคส normal/full ของ TP001-081 สำหรับ BE-031)
 
-PF (Test Profile) คือสภาพแวดล้อมตรวจ และ E คือรหัสหลักฐาน ดู [ทางเข้า TP-001](tp-001.md#profiles), [รายละเอียด Profile](tp-001-profiles.md) และ [กลยุทธ์ transport](index.md#กลยุทธ์-transport)
+PF (Test Profile) คือสภาพแวดล้อมตรวจ และ E คือรหัสหลักฐาน ดู [ทางเข้า TP-001](./tp-001.md#profiles), [รายละเอียด Profile](./tp-001-profiles.md) และ [กลยุทธ์ transport](./index.md#กลยุทธ์-transport)
 
 <a id="tp001-080"></a>
 
 ## TP001-080 — สั่งเตรียม→ตรวจ trust
 
-AC: [AC-030-04 (การเตรียมอัปเดตเริ่มเฉพาะเมื่อผู้ใช้สั่งเอง และตรวจ trust ครบ)](../../modules/app-shell/shared/requirements/req-030.md)..08 (ผู้ใช้ตรวจรับแล้วตาม [มติ 037 (ตรวจรับ AC-030-04..08 + UX Q5/Q9 + เกณฑ์ performance)](../../shared/decisions/decisions-037.md)) · References: [DES-007 (Release และ trusted update)](../design/des-007.md) Rev3, release-trust-001, update-disposition-001, [BR-030-04 (การเตรียม/ติดตั้งอัปเดตเป็นคำสั่งแยกที่ผู้ใช้สั่งเอง (explicit intent) —…)](../../modules/app-shell/shared/requirements/req-030.md)..06 · Level: integration · Profiles: PF-HOST, PF-API, PF-UI-WIN
+AC: [AC-030-04 (การเตรียมอัปเดตเริ่มเฉพาะเมื่อผู้ใช้สั่งเอง และตรวจ trust ครบ)](../../modules/app-shell/shared/requirements/req-030.md)..08 (ผู้ใช้ตรวจรับแล้วตาม [มติ 037 (ตรวจรับ AC-030-04..08 + UX Q5/Q9 + เกณฑ์ performance)](../../shared/decisions/decisions-037.md)) · References: [DES-007 (Release และ trusted update)](../../modules/app-shell/build/contracts/des-007.md) Rev3, release-trust-001, update-disposition-001, [BR-030-04 (การเตรียม/ติดตั้งอัปเดตเป็นคำสั่งแยกที่ผู้ใช้สั่งเอง (explicit intent) —…)](../../modules/app-shell/shared/requirements/req-030.md)..06 · Level: integration · Profiles: PF-HOST, PF-API, PF-UI-WIN
 
 เงื่อนไขก่อนตรวจ: stub release registry + manifest ลงนาม (stub CI registry); artifact ถูกแก้หลัง staging (TOCTOU); release หมดอายุ/ถูก withdraw/เก่ากว่า; มีงานค้าง+หุ่น busy; inject install fail กลางทาง; ผู้ใช้ยกเลิก/ปิดแอประหว่างเตรียม
 
@@ -24,9 +24,9 @@ AC: [AC-030-04 (การเตรียมอัปเดตเริ่มเ�
 
 ระดับ: normal
 
-เฉพาะ BE-031/AC-046-07: ทางหลักใช้แถวที่ 1 และ 3 ของตาราง (บันทึกทัน 6 ข้อ ถูก 4 ข้อ ปล่อยหมดเวลาได้ 4/10, ปฏิเสธคำตอบช้า 409 ATTEMPT_EXPIRED และนับครั้งตาม snapshot เดิม) ตาม [รายละเอียด TP001-081 ส่วน normal](tp-001-normal-learning-quiz.md#tp001-081-normal) และ [ตาราง normal](tp-001-normal-index.md); ส่วนแถวที่ 2 (ไม่มีคำตอบเลย), แถวที่ 4 (รอบซ่อม/จำลอง response สูญหายหลังปิดผล), ขอบเวลา `t_accept == deadline_at` และ evaluator ล้มเหลวเป็น **ระดับ: full**
+เฉพาะ BE-031/AC-046-07: ทางหลักใช้แถวที่ 1 และ 3 ของตาราง (บันทึกทัน 6 ข้อ ถูก 4 ข้อ ปล่อยหมดเวลาได้ 4/10, ปฏิเสธคำตอบช้า 409 ATTEMPT_EXPIRED และนับครั้งตาม snapshot เดิม) ตาม [รายละเอียด TP001-081 ส่วน normal](./tp-001-normal-learning-quiz.md#tp001-081-normal) และ [ตาราง normal](./tp-001-normal-index.md); ส่วนแถวที่ 2 (ไม่มีคำตอบเลย), แถวที่ 4 (รอบซ่อม/จำลอง response สูญหายหลังปิดผล), ขอบเวลา `t_accept == deadline_at` และ evaluator ล้มเหลวเป็น **ระดับ: full**
 
-อ้าง [AC-046-07 (Test 10 ข้อละ 1)/BR-046-07 (หมดเวลาปิด attempt ตรวจคำตอบที่ server บันทึกทัน)](../../modules/quiz/shared/requirements/req-046.md), [decisions-042 (ผลข้อสอบเมื่อหมดเวลา)](../../shared/decisions/decisions-042.md), [DES-010 (Question Bank, Attempt และนโยบายคะแนน)](../design/des-010.md), [LUX-05](../design/learning-ux-contract-gaps-001.md)
+อ้าง [AC-046-07 (Test 10 ข้อละ 1)/BR-046-07 (หมดเวลาปิด attempt ตรวจคำตอบที่ server บันทึกทัน)](../../modules/quiz/shared/requirements/req-046.md), [decisions-042 (ผลข้อสอบเมื่อหมดเวลา)](../../shared/decisions/decisions-042.md), [DES-010 (Question Bank, Attempt และนโยบายคะแนน)](../../modules/quiz/build/contracts/des-010.md), [LUX-05](../../modules/quiz/build/contracts/learning-ux-contract-gaps-001.md)
 
 ระดับ: unit ตรวจคะแนน; integration ตรวจ lifecycle/count/recovery ผ่าน PF-API ตาม index; UI reload เฉพาะเมื่อ backend และ signed UX พร้อม
 

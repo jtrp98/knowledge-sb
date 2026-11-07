@@ -2,7 +2,7 @@
 
 > Rev 2 · แก้ล่าสุด 2026-11-02 · แก้โดย inspect · ขอโดย ผู้ใช้ (เรียบเรียงตามกติกาเอกสารใหม่ ความหมายไม่เปลี่ยน)
 
-ใช้ประกอบ [TP-003 (แผน grade fixtures)](tp-003-grade-fixture-plan-001.md) ภายใต้หลักการและข้อรอระบบจริงเดียวกัน PF-GRADE คือสภาพแวดล้อมฐานคะแนนทดสอบใน [TP-001](tp-001.md#profiles) ทุก actual เป็น NOT_RUN
+ใช้ประกอบ [TP-003 (แผน grade fixtures)](./tp-003-grade-fixture-plan-001.md) ภายใต้หลักการและข้อรอระบบจริงเดียวกัน PF-GRADE คือสภาพแวดล้อมฐานคะแนนทดสอบใน [TP-001](./tp-001.md#profiles) ทุก actual เป็น NOT_RUN
 
 | id | จุดตรวจ · AC ที่ครอบ | วิธีจำลอง | Expected หลัก |
 | --- | --- | --- | --- |
@@ -15,7 +15,7 @@
 | GF-06b6 | ถอนสิทธิ์/License/ปลายทางล็อกระหว่างรอ · [AC-052-02 (สิทธิ์/ล็อกเปลี่ยนหลัง preview แล้วการยืนยันเดิมเขียนคะแนนไม่ได้)](../../../schoolbright-web/modules/school-bot/shared/requirements/req-052.md)/04 | inject ถอนสิทธิ์/License หมด/ปลายทางล็อก หลัง worker claim ก่อนเขียนบางรายการ | block เฉพาะส่วนที่ยังไม่เขียน (blocked+reason); ไม่ rollback คะแนนที่ลงแล้วโดยเดา; re-preview เฉพาะส่วนที่อนุญาตเมื่อเงื่อนไขกลับ |
 | GF-06c | idempotency conflict · AC-052-03 | retry OperationKey เดิมด้วย payload ต่าง; key ใหม่ขณะงานเดิมค้าง; retry หลังสำเร็จ | payload ต่าง→409 IDEMPOTENCY_CONFLICT ไม่เปลี่ยน key อัตโนมัติ; key ใหม่ไม่ข้ามงานค้าง (409 EXPORT_IN_PROGRESS); หลังสำเร็จ retry อ่าน receipt ไม่เขียนซ้ำ |
 
-วิธี/ห้ามแตะ: failpoint/crash injection ตามลำดับขั้น 1–6 ของ [DES-009 (Preview ยืนยัน และส่งคะแนนกลับ SchoolBright)](../design/des-009.md) + recovery ladder 6 ขั้นของ SA-004; test SchoolBot DB + test store เท่านั้น; **บัญชี DB เดิมต่อ PGGradeDB + เจ้าของระบบเกรดยอมให้ใช้ = ประตูมนุษย์** — GF-06 จำลองบนบัญชีทดสอบจึงไม่ถือเป็นการปิด G-DB จริง; ไม่รัน GRANT/สร้าง role ใด ๆ
+วิธี/ห้ามแตะ: failpoint/crash injection ตามลำดับขั้น 1–6 ของ [DES-009 (Preview ยืนยัน และส่งคะแนนกลับ SchoolBright)](../../../schoolbright-web/modules/school-bot/build/contracts/des-009.md) + recovery ladder 6 ขั้นของ SA-004; test SchoolBot DB + test store เท่านั้น; **บัญชี DB เดิมต่อ PGGradeDB + เจ้าของระบบเกรดยอมให้ใช้ = ประตูมนุษย์** — GF-06 จำลองบนบัญชีทดสอบจึงไม่ถือเป็นการปิด G-DB จริง; ไม่รัน GRANT/สร้าง role ใด ๆ
 
 ## คำย่อ
 

@@ -2,7 +2,7 @@
 owner: spec
 ---
 # มติที่อยู่ของหน้าจอ Admin / ครู / Desktop
-> ถูกแทนด้วย มติ 031 (เปลี่ยนเฉพาะพาธ school-bot-v2 เป็น school-bot) — [มติ 031](decisions-031.md)
+> ถูกแทนด้วย มติ 031 (เปลี่ยนเฉพาะพาธ school-bot-v2 เป็น school-bot) — [มติ 031](./decisions-031.md)
 
 ## คำตอบผู้ใช้ — 2026-10-22
 

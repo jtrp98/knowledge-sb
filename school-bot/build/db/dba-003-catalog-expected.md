@@ -6,7 +6,7 @@
 
 ## วิธีส่งผลให้ตรวจ
 
-ผู้ใช้รัน [dba-003-catalog-check.sql](dba-003-catalog-check.sql) บน connection เดียวกับระบบทดสอบ ส่งผลทุกชุด Q01–Q07 พร้อมชื่อ environment ผู้รัน เวลา/เขตเวลา และยืนยันว่าเป็นฐานที่แอปทดสอบใช้จริง ห้ามส่ง connection string หรือ secret ต้องไม่มีการเปลี่ยน schema ระหว่างเก็บผล หากมีให้เก็บใหม่หลังงานนั้นเสร็จ
+ผู้ใช้รัน [dba-003-catalog-check.sql](./dba-003-catalog-check.sql) บน connection เดียวกับระบบทดสอบ ส่งผลทุกชุด Q01–Q07 พร้อมชื่อ environment ผู้รัน เวลา/เขตเวลา และยืนยันว่าเป็นฐานที่แอปทดสอบใช้จริง ห้ามส่ง connection string หรือ secret ต้องไม่มีการเปลี่ยน schema ระหว่างเก็บผล หากมีให้เก็บใหม่หลังงานนั้นเสร็จ
 
 แนบ execution receipt เดิม (ไฟล์/revision/SHA-256 ที่รัน เวลา ผลสำเร็จหรือ error) ถ้าไม่มีให้ระบุว่าไม่มี ไม่สร้างย้อนหลังจาก catalog; Q07 พิสูจน์ความตรงของโครงสร้างปัจจุบันได้ แต่พิสูจน์ไฟล์ที่เคยรันไม่ได้ หากเครื่องมือคืนเพียง result set สุดท้าย ให้รันทีละ Q และส่งครบทั้งเจ็ดชุด
 
@@ -28,7 +28,7 @@
 
 `SchoolBotSession.Channel` เป็น character varying(16) NOT NULL DEFAULT 'desktop' (catalog อาจแสดง cast `::character varying`); ฟิลด์อื่นไม่มี default ที่ไม่ใช่ NULL และ PK เป็น GENERATED ALWAYS AS IDENTITY ทุกตาราง ไม่เติม clock_timestamp() default ให้ UpdateDate โดยอนุมานเอง
 
-Q07 ใช้ UTF-8 MD5 ของบรรทัด `ordinal|name|format_type|notnull|identity|generated|default` เรียง ordinal คั่น LF ไม่มี LF ท้าย; notnull=1/0, identity=a/-, generated=-, absent/NULL default=- และ string default ใช้รูป pg_get_expr รวม cast ชนิด ชื่อและชนิดทุกฟิลด์อยู่ใน [dictionary](../design/data-dictionary/index.md) และ SQL hash ที่ระบุในหลักฐาน หาก hash ต่างให้เทียบ Q03 ทีละฟิลด์ ห้ามแก้ฐานให้ตรงโดยอัตโนมัติ
+Q07 ใช้ UTF-8 MD5 ของบรรทัด `ordinal|name|format_type|notnull|identity|generated|default` เรียง ordinal คั่น LF ไม่มี LF ท้าย; notnull=1/0, identity=a/-, generated=-, absent/NULL default=- และ string default ใช้รูป pg_get_expr รวม cast ชนิด ชื่อและชนิดทุกฟิลด์อยู่ใน [dictionary](./data-dictionary/index.md) และ SQL hash ที่ระบุในหลักฐาน หาก hash ต่างให้เทียบ Q03 ทีละฟิลด์ ห้ามแก้ฐานให้ตรงโดยอัตโนมัติ
 
 ## ขอบเขตที่ SELECT นี้ไม่พิสูจน์
 
@@ -38,7 +38,7 @@ Rollback สำหรับชุดตรวจนี้: ไม่มีกา
 
 ## หลักฐาน
 
-ฐานเปรียบเทียบคือ [schoolbot_db.sql](schoolbot_db.sql) physical Rev7 และ [rollback](schoolbot_db_rollback.sql) เดิม SHA-256 แสดงใน [handoff](dba-095-review.md#หลักฐาน) ผล PostgreSQL 15.19/32 ตารางเป็นข้อมูลที่ใบงานอ้างจาก connection-001.md (memory) ไม่ใช่ catalog actual ที่ตรวจในงานนี้
+ฐานเปรียบเทียบคือ [schoolbot_db.sql](./schoolbot_db.sql) physical Rev7 และ [rollback](./schoolbot_db_rollback.sql) เดิม SHA-256 แสดงใน [handoff](./dba-095-review.md#หลักฐาน) ผล PostgreSQL 15.19/32 ตารางเป็นข้อมูลที่ใบงานอ้างจาก connection-001.md (memory) ไม่ใช่ catalog actual ที่ตรวจในงานนี้
 
-[Q07: ค่าคาดหวังรายตาราง](dba-003-catalog-fingerprints.md)
+[Q07: ค่าคาดหวังรายตาราง](./dba-003-catalog-fingerprints.md)
 

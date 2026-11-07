@@ -2,8 +2,8 @@
 
 แผนเดียวของ project; Task ID และ Depends ใช้คู่กับ module ในแถวเดียวกันเพื่อแยก ID เดิมที่ซ้ำกัน รายละเอียดขอบเขตและประวัติเดิม:
 
-- [sb-compass](sb-compass--index.md)
-- [sb-compass-faculty-match](sb-compass-faculty-match--index.md)
+- [sb-compass](./sb-compass--index.md)
+- [sb-compass-faculty-match](./sb-compass-faculty-match--index.md)
 
 ## Tasks
 

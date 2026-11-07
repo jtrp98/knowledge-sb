@@ -4,7 +4,7 @@ owner: design
 # dialog + ฉากหลัง
 
 > Rev 1 · แก้ล่าสุด 2026-11-02 · แก้โดย นายช่าง · ขอโดย ผู้ใช้ (แตกจาก brand.md ของ sketchbook ให้อ่านได้ทีละไฟล์)
-> ใช้ที่: เรื่องที่ต้องหยุดทั้งหน้า (ออกจากงาน ลบ ฯลฯ) · ยืนยันเรื่องเล็กใช้ popover ยืนยัน ([popover.md](popover.md))
+> ใช้ที่: เรื่องที่ต้องหยุดทั้งหน้า (ออกจากงาน ลบ ฯลฯ) · ยืนยันเรื่องเล็กใช้ popover ยืนยัน ([popover.md](./popover.md))
 
 - กว้าง 520 · padding `space-6` · `radius-lg` · พื้น `surface` · `shadow-modal` · gap `space-3` · `z-dialog`
 - หัว 24/700 `lh-heading` + กล่องไอคอน 40×40 `radius-md` ตามความหมาย (เตือน = พื้น `warning-bg` ไอคอน `warning-strong`)

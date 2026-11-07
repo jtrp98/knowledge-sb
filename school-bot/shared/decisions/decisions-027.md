@@ -13,7 +13,7 @@ owner: spec
 ## ข้อกำหนดที่ยืนยัน
 
 - ตาราง SchoolBot ทั้ง 33 ตารางอยู่ในฐานข้อมูล SchoolBot ที่ host `10.0.0.128` port `9499` ไม่ใช่ School DB (JabjaiSchoolSingleDB)
-- มตินี้แทนข้อความใน [decisions-011](decisions-011.md) และ data-model ที่ว่า "วางทุกตาราง SchoolBot ใน School DB / ไม่เพิ่ม DB ที่ห้า" — SchoolBot ใช้ DB ของตัวเองเพิ่มจาก 4 DB เดิม (Master, School, Logs, PGGradeDB) ซึ่งยังใช้อ่าน/เขียนตามมติเดิม
+- มตินี้แทนข้อความใน [decisions-011](./decisions-011.md) และ data-model ที่ว่า "วางทุกตาราง SchoolBot ใน School DB / ไม่เพิ่ม DB ที่ห้า" — SchoolBot ใช้ DB ของตัวเองเพิ่มจาก 4 DB เดิม (Master, School, Logs, PGGradeDB) ซึ่งยังใช้อ่าน/เขียนตามมติเดิม
 - ไม่บันทึก credential ใดๆ ใน knowledge; นายช่าง และทีมไม่ต่อ DB นี้เอง
 
 ## การตีความที่ยังไม่ยืนยัน (สมมติฐาน — ยังไม่ยืนยัน)

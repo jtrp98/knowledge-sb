@@ -2,7 +2,7 @@
 
 > แก้ล่าสุด 2026-11-02 · แก้โดย gm · ขอโดย ผู้ใช้ (เรียบเรียงตามกติกาเอกสารใหม่ ความหมายไม่เปลี่ยน)
 
-กลับ [แผนหลัก](index.md) สถานะและชื่อ role อธิบายในแผนหลัก DDL คือคำสั่งกำหนดโครงสร้างฐานข้อมูล; IPC คือ Inter-Process Communication; HID คือ Human Interface Device
+กลับ [แผนหลัก](./index.md) สถานะและชื่อ role อธิบายในแผนหลัก DDL คือคำสั่งกำหนดโครงสร้างฐานข้อมูล; IPC คือ Inter-Process Communication; HID คือ Human Interface Device
 
 | Task | Name | Owner | Phase | Depends | Status |
 |---|---|---|---|---|---|

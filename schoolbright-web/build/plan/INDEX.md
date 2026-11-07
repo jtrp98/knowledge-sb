@@ -2,7 +2,7 @@
 
 แผนเดียวของ project; Task ID และ Depends ใช้คู่กับ module ในแถวเดียวกันเพื่อแยก ID เดิมที่ซ้ำกัน รายละเอียดขอบเขตและประวัติเดิม:
 
-- [timetableai](timetableai--index.md)
+- [timetableai](./timetableai--index.md)
 
 ## Tasks
 

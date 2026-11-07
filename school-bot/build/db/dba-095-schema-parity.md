@@ -6,7 +6,7 @@
 
 ## Physical delta และผลต่อข้อมูลเดิม
 
-**ไม่มี delta**: ไม่เพิ่ม/ลบ/rename table/column ไม่เปลี่ยนชนิด NULL/default/identity/keys/constraints/index/JSON/status; [hash](dba-095-review.md#หลักฐาน) เดิม ไม่มี migration/backfill/rollback เพิ่ม ไม่แตะข้อมูลเดิม
+**ไม่มี delta**: ไม่เพิ่ม/ลบ/rename table/column ไม่เปลี่ยนชนิด NULL/default/identity/keys/constraints/index/JSON/status; [hash](./dba-095-review.md#หลักฐาน) เดิม ไม่มี migration/backfill/rollback เพิ่ม ไม่แตะข้อมูลเดิม
 
 จุดสำคัญที่คงไว้: ทุก PK เป็น integer ALWAYS identity NOT NULL; CreateBy/UpdateBy integer NULL DEFAULT NULL และ CreateDate/UpdateDate timestamptz NULL DEFAULT NULL; reference IDs เป็น integer เดิม ยกเว้น Outbox.ReceiptId bigint NULL ไม่มี default อ้าง receipt ข้ามฐานแบบ logical ไม่ใช่ SQL FK
 
@@ -55,7 +55,7 @@ Integration เป็น subset24ตาราง/112fields (SchoolBot10+legacy14
 
 ## หลักฐาน
 
-- SQL physical Rev7 และ SHA-256 ใน [handoff](dba-095-review.md#หลักฐาน); dictionary/table-001..032 และ schoolbot.dbml ตรวจด้วย Node assert ตามคำสั่งที่ handoff ระบุ
+- SQL physical Rev7 และ SHA-256 ใน [handoff](./dba-095-review.md#หลักฐาน); dictionary/table-001..032 และ schoolbot.dbml ตรวจด้วย Node assert ตามคำสั่งที่ handoff ระบุ
 - schoolbot-integration.dbml:1–25 (ขอบเขต/legend), :48–67 (CourseRun/Submission notes), :226–255 (logical refs ทั้ง16); count จากข้อความ DBML ไม่ใช่การรัน parser ของ dbdiagram
 - data-fields-001.md, schema-notes-placement.md, data-json-001.md และ contract-002/004 ใช้ทบทวนความหมาย/ชนิด/JSON/legacy; ข้อเสนอ storage ยังไม่กลายเป็น SQL
 

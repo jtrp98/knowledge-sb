@@ -2,7 +2,7 @@
 
 Rev 2 · 2026-11-05 · บันทึกโดย นายช่าง · พักร่างเปลี่ยนชื่อตามผู้ใช้ยืนยันให้ใช้คำของ SchoolBot เพื่อให้ระบบเป็นเอกเทศ
 
-[ร่างเปลี่ยนชื่อ](migration-004-schoolbot-jabjai-columns.draft.sql) · [ร่างย้อนชื่อ](migration-004-schoolbot-jabjai-columns-rollback.draft.sql) · [Migration 003 สำหรับสองตารางใหม่](migration-003-lessons-missions.md)
+[ร่างเปลี่ยนชื่อ](./migration-004-schoolbot-jabjai-columns.draft.sql) · [ร่างย้อนชื่อ](./migration-004-schoolbot-jabjai-columns-rollback.draft.sql) · [Migration 003 สำหรับสองตารางใหม่](../../modules/quiz/build/db/migration-003-lessons-missions.md)
 
 ผลสำรวจการใช้ 32 ตารางด้านล่างยังใช้ตรวจผู้สมัครถอดได้ ส่วน mapping ไปใช้ชื่อ Jabjai และ SQL คู่กันเก็บเป็นร่างที่พักไว้
 
@@ -17,7 +17,7 @@ Rev 2 · 2026-11-05 · บันทึกโดย นายช่าง · พ�
 | `ClassroomId` | `nTermSubLevel2` | `SchoolBotCourseRun` ซึ่งเทียบกับรหัสห้องนี้อยู่แล้ว |
 | `LearnerId` | `sID` | `SchoolBotSubmission`, `SchoolBotAttempt`, `SchoolBotRetakeGrant`, `SchoolBotScorePreviewItem` ซึ่งเก็บรหัสนักเรียนในเส้นทางการเรียนและการประเมิน |
 
-รวม 197 รายการเปลี่ยนชื่อใน transaction เดียว ร่างนี้เป็น `RENAME COLUMN` เท่านั้น จึงรักษาข้อมูล ชนิด nullable/default และ PK ที่มีอยู่ คงฟิลด์กลางอย่าง `OwnerId`, `ProfileId`, `AccountId` ตามความหมายจริงของแต่ละตาราง ส่วน `SchoolID` ของตารางกลางยังรับ `NULL` ตามเดิม [DDL baseline](schoolbot_db.sql) · [การตรวจสิทธิ์และรหัสห้อง](../../../../target/sb-web-school-robot/backend/src/ServiceSchoolBot.Infrastructure/Repositories/Databases/SchoolAssessmentAuthority.cs)
+รวม 197 รายการเปลี่ยนชื่อใน transaction เดียว ร่างนี้เป็น `RENAME COLUMN` เท่านั้น จึงรักษาข้อมูล ชนิด nullable/default และ PK ที่มีอยู่ คงฟิลด์กลางอย่าง `OwnerId`, `ProfileId`, `AccountId` ตามความหมายจริงของแต่ละตาราง ส่วน `SchoolID` ของตารางกลางยังรับ `NULL` ตามเดิม [DDL baseline](./schoolbot_db.sql) · [การตรวจสิทธิ์และรหัสห้อง](../../../../target/sb-web-school-robot/backend/src/ServiceSchoolBot.Infrastructure/Repositories/Databases/SchoolAssessmentAuthority.cs)
 
 ## การใช้งานตารางเดิม
 
@@ -63,7 +63,7 @@ Rev 2 · 2026-11-05 · บันทึกโดย นายช่าง · พ�
 - **`SchoolBotStaffRole`** ไม่พบการอ่านหรือเขียนใน repository ของ SchoolBot หรือการอ้างชื่อตารางในโค้ดของ Gateway และเว็บ Helper ที่ตรวจ พบใน scaffold, `DatabaseSelfCheck` และเอกสาร ขณะที่เส้นทาง staff ปัจจุบันส่ง role ผ่าน assertion จึงเป็นผู้สมัครถอดหลังตรวจจำนวนแถว ผู้ใช้ฐานนอก checkout และหน้าที่เดิมที่อาจยังมีอยู่ ถ้าถอดจริงต้องปรับ scaffold กับ schema self-check ในชุดงานแยก [ตัวตรวจโครงสร้าง](../../../../target/sb-web-school-robot/backend/tools/ServiceSchoolBot.DatabaseSelfCheck/Program.cs) · [Gateway staff assertion](../../../../target/sb-api-gateway/src/ApiGateway.Infrastructure/Common/Authentication/SchoolBotStaffAssertionValidator.cs)
 - **`SchoolBotLevel.LevelKey`** ยังไม่พบการใช้ค่าจาก property ในโค้ด runtime `ListLevelsAsync` อ่าน entity ทั้งแถวแล้วใช้ ID, code, ลำดับ และชื่อ จึงยังมี dependency ตอน EF materialize ต้องตรวจเครื่องมือ seed/import และผู้ใช้ภายนอกก่อนเปลี่ยน projection หรือถอดคอลัมน์ [จุดอ่าน Level](../../../../target/sb-web-school-robot/backend/src/ServiceSchoolBot.Infrastructure/Repositories/Databases/AssessmentRepository.cs)
 - **`SchoolBotRelease.SchoolBotReleaseId`** ไม่พบการเรียก property ตรง ๆ ใน repository แต่ EF ใช้เป็น PK เมื่ออ่านและบันทึก release จึงเป็นกรณีที่ค้นชื่อคอลัมน์อย่างเดียวอาจทำให้สรุปผิด [Release repository](../../../../target/sb-web-school-robot/backend/src/ServiceSchoolBot.Infrastructure/Repositories/Databases/ReleaseRepository.cs)
-- **`SchoolBotLesson.ImportSource`** เป็นคอลัมน์จาก Migration 002 แยกจาก baseline 450 ฟิลด์ มีเส้นทางอ่านและนำเข้าในโค้ด และบางเส้นทางยังหยุดเมื่อ scaffold ไม่มี field จึงต้องเทียบ catalog ของสภาพแวดล้อมจริงก่อนเปลี่ยน mapping [Migration 002](migration-002-lesson-import-source.md) · [Curriculum repository](../../../../target/sb-web-school-robot/backend/src/ServiceSchoolBot.Infrastructure/Repositories/Databases/CurriculumRepository.cs)
+- **`SchoolBotLesson.ImportSource`** เป็นคอลัมน์จาก Migration 002 แยกจาก baseline 450 ฟิลด์ มีเส้นทางอ่านและนำเข้าในโค้ด และบางเส้นทางยังหยุดเมื่อ scaffold ไม่มี field จึงต้องเทียบ catalog ของสภาพแวดล้อมจริงก่อนเปลี่ยน mapping [Migration 002](../../modules/quiz/build/db/migration-002-lesson-import-source.md) · [Curriculum repository](../../../../target/sb-web-school-robot/backend/src/ServiceSchoolBot.Infrastructure/Repositories/Databases/CurriculumRepository.cs)
 
 ## ขั้นตรวจรับก่อนนำไปใช้
 

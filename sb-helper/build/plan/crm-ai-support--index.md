@@ -27,7 +27,7 @@
 
 
 
-ตาราง task, module, Depends และ Status อยู่ที่ [แผนรวม](INDEX.md#tasks) ที่เดียว
+ตาราง task, module, Depends และ Status อยู่ที่ [แผนรวม](./INDEX.md#tasks) ที่เดียว
 ## Sequencing Notes
 
 -

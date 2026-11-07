@@ -2,7 +2,7 @@
 
 2026-11-05 · ร่างโดย นายช่าง · สำหรับตรวจ Backend, Gateway, Desktop และเว็บครู · รออนุมัติ basis รอบใหม่
 
-[Proto สำหรับตรวจ](lesson-missions-v1.draft.proto) · [สัญญาระบบ F3](lessons-missions-contract.md) · [DDL Rev 8 และผล catalog](../../../build/db/migration-003-lessons-missions.md)
+[Proto สำหรับตรวจ](./lesson-missions-v1.draft.proto) · [สัญญาระบบ F3](./lessons-missions-contract.md) · [DDL Rev 8 และผล catalog](./db/migration-003-lessons-missions.md)
 
 ## `SchoolBotActivity.Config`
 

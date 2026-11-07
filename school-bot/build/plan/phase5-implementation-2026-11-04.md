@@ -18,8 +18,8 @@ The helper reuses its existing login and sends a server-signed 60-second JWT ass
 
 Real Admin form components were rendered with fixture-only data. Checks cover metadata/lesson save callbacks, keyboard focus, loading disable state and mobile horizontal overflow. This is component evidence, not deployed full-flow acceptance.
 
-- [Desktop screenshot](phase5-admin-desktop-2026-11-04.png)
-- [Mobile screenshot](phase5-admin-mobile-2026-11-04.png)
+- [Desktop screenshot](./phase5-admin-desktop-2026-11-04.png)
+- [Mobile screenshot](./phase5-admin-mobile-2026-11-04.png)
 
 ## Outstanding acceptance dependencies
 

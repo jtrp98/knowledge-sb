@@ -7,7 +7,7 @@ owner: spec
 
 ## ที่มา
 
-ผู้ใช้ถามว่าเส้น web → API Gateway → SchoolBot service → API Gateway → web และ desktop app → API Gateway → SchoolBot service → API Gateway → desktop app ผ่าน API controller ของ Gateway ใช่หรือไม่ · นายช่างตอบตาม [Gateway Rev4](../../build/design/gateway-integration-001.md) ว่าทิศทางถูก (เว็บต้องผ่าน same-origin BFF, client↔G เป็น HTTP/JSON, G↔B เป็น gRPC) แต่ logout ที่ทำอยู่เป็น minimal endpoint `endpoints.Map(...)` + `SchoolBotLogoutMiddleware` ไม่ใช่ controller และยังไม่ลงทะเบียนใน `Program.cs`
+ผู้ใช้ถามว่าเส้น web → API Gateway → SchoolBot service → API Gateway → web และ desktop app → API Gateway → SchoolBot service → API Gateway → desktop app ผ่าน API controller ของ Gateway ใช่หรือไม่ · นายช่างตอบตาม [Gateway Rev4](../../modules/app-shell/build/contracts/gateway-integration-001.md) ว่าทิศทางถูก (เว็บต้องผ่าน same-origin BFF, client↔G เป็น HTTP/JSON, G↔B เป็น gRPC) แต่ logout ที่ทำอยู่เป็น minimal endpoint `endpoints.Map(...)` + `SchoolBotLogoutMiddleware` ไม่ใช่ controller และยังไม่ลงทะเบียนใน `Program.cs`
 
 ผู้ใช้ตอบ: "ทำตาม แบบที่ คนอื่นเขาทำ"
 

@@ -2,7 +2,7 @@
 
 > Rev 2 · แก้ล่าสุด 2026-11-02 · แก้โดย inspect · ขอโดย ผู้ใช้ (เรียบเรียงตามกติกาเอกสารใหม่ ความหมายไม่เปลี่ยน)
 
-อ้างอิง: [DES-001 (Desktop host และ IPC) Rev1](../design/des-001.md) · [TP-001](tp-001.md) เฉพาะ TP001-003/010/037/040/045/058/079. เอกสารนี้เป็นแผนเตรียม fixtures ไม่ใช่ harness ที่เขียนแล้วหรือผล QA
+อ้างอิง: [DES-001 (Desktop host และ IPC) Rev1](../../modules/app-shell/build/contracts/des-001.md) · [TP-001](./tp-001.md) เฉพาะ TP001-003/010/037/040/045/058/079. เอกสารนี้เป็นแผนเตรียม fixtures ไม่ใช่ harness ที่เขียนแล้วหรือผล QA
 
 ## หลักการกลาง
 
@@ -14,18 +14,18 @@
 
 | รายละเอียด | กลุ่ม / ขอบเขต |
 | --- | --- |
-| [Clock](tp-002-fixture-clock-001.md) | FX-01a–e / FX-02a–d: 3 วัน, ย้ายเครื่อง, 30 วัน, rollback/restart |
-| [Bridge](tp-002-fixture-bridge-001.md) | FX-03a–e: late callback/timer, drain/stop, partial write/transport error |
-| [API](tp-002-fixture-api-001.md) | FX-04a–e / FX-05a–c: import lost response/DB failure, tenant/teacher authority |
+| [Clock](./tp-002-fixture-clock-001.md) | FX-01a–e / FX-02a–d: 3 วัน, ย้ายเครื่อง, 30 วัน, rollback/restart |
+| [Bridge](./tp-002-fixture-bridge-001.md) | FX-03a–e: late callback/timer, drain/stop, partial write/transport error |
+| [API](./tp-002-fixture-api-001.md) | FX-04a–e / FX-05a–c: import lost response/DB failure, tenant/teacher authority |
 
-[ตารางหก AC → fixture และระดับตรวจ](tp-002-fixture-plan-001-coverage.md)
+[ตารางหก AC → fixture และระดับตรวจ](./tp-002-fixture-plan-001-coverage.md)
 
 ## เกณฑ์สนับสนุนและเส้นแบ่ง
 
 - late callback/drain → FX-03a/e; transport/partial write → FX-03d; DB fail ก่อน commit → FX-04e; response หายหลัง commit → FX-04a. ต้องแยกสองจุดเพื่อไม่อ้างว่าหายหลัง commit คือ rollback
 - 3 วัน+clock rollback → FX-01a/d/e; clock 30 วัน+restart/race → FX-02a–d. FX-01b/c, FX-02 และ FX-04 เป็น fixtures สนับสนุนเดิม; ไม่เพิ่ม AC นอก pack เป็นเงื่อนไขตรวจรับ
 - TP001-045 ใช้ fake ซ้อม logic เท่านั้น; unplug/replug/stop latency/การเคลื่อนจริงอยู่ PF-HW ภายใต้ G-HW ไม่มีคำสั่งถึงหุ่นจาก fixtures นี้
-- export parity/coexistence/grade crash/worker lease อยู่ [TP-003](tp-003-grade-fixture-plan-001.md) ทั้งหมด; TP-002 ทดสอบ Project import/License clock ไม่เขียนคะแนน
+- export parity/coexistence/grade crash/worker lease อยู่ [TP-003](./tp-003-grade-fixture-plan-001.md) ทั้งหมด; TP-002 ทดสอบ Project import/License clock ไม่เขียนคะแนน
 
 ## ข้อรอคนและข้อจำกัด
 

@@ -42,4 +42,4 @@ Persisted state: Project ของครูคงอยู่และเปล�
 
 ## หลักฐาน
 
-[REQ-037](../../modules/quiz/shared/requirements/req-037.md) · [REQ-036](../../modules/app-shell/shared/requirements/req-036.md) · [DES-005 API](../design/des-005-api.md) · [grading](../design/des-005-grading.md) · [offline](../design/des-005-offline.md) · [DES-010/read](../design/learning-attempt-read-001.md) · [ตารางส่งต่อ](tp-001-normal-index.md)
+[REQ-037](../../modules/quiz/shared/requirements/req-037.md) · [REQ-036](../../modules/app-shell/shared/requirements/req-036.md) · [DES-005 API](../../modules/quiz/build/contracts/des-005-api.md) · [grading](../../modules/quiz/build/contracts/des-005-grading.md) · [offline](../../modules/quiz/build/contracts/des-005-offline.md) · [DES-010/read](../../modules/quiz/build/contracts/learning-attempt-read-001.md) · [ตารางส่งต่อ](./tp-001-normal-index.md)

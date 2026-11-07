@@ -5,18 +5,18 @@
 
 ## วิธีใช้
 
-รายงาน Waiting on Human ก่อนงาน agent เสมอ รายการนี้ระบุสิ่งที่ต้องได้ ไม่ใช่บันทึกว่าอนุมัติแล้ว ผู้เตรียมเป็น role ผู้ตัดสินต้องเป็นมนุษย์จริงที่มีอำนาจ ชื่อ/วันที่/revision/ขอบเขตคำอนุญาตบันทึกจากคำตอบจริงเท่านั้น [BA-004 (กำหนดเกณฑ์ส่งมอบ)](index-foundation.md) เตรียมรายชื่อเจ้าของการตัดสินที่ยังขาดให้ผลิตภัณฑ์ระบุ
+รายงาน Waiting on Human ก่อนงาน agent เสมอ รายการนี้ระบุสิ่งที่ต้องได้ ไม่ใช่บันทึกว่าอนุมัติแล้ว ผู้เตรียมเป็น role ผู้ตัดสินต้องเป็นมนุษย์จริงที่มีอำนาจ ชื่อ/วันที่/revision/ขอบเขตคำอนุญาตบันทึกจากคำตอบจริงเท่านั้น [BA-004 (กำหนดเกณฑ์ส่งมอบ)](./index-foundation.md) เตรียมรายชื่อเจ้าของการตัดสินที่ยังขาดให้ผลิตภัณฑ์ระบุ
 
 คง 17 gate IDs นิยาม description/refs/close_evidence ฉบับเต็มอยู่ใน JSON ที่ระบุในหลักฐานท้ายไฟล์ ใช้ร่วมกับตารางนี้ ก่อนเริ่มส่วนที่พึ่ง gate ต้องมี artifact และหลักฐานการตัดสิน/ผลตรวจครบ การรับแผนไม่ปิด gate และแต่ละระยะไม่ต้องรอพร้อมกันทั้งหมด
 
 ## Waiting on Human
 
-- [ฐานระบบและ UX เริ่มต้น](gates-001-core.md): 9 เงื่อนไข ตั้งแต่ฐานข้อมูลหลักถึง UX ห้องทดลอง
-- [การเรียน ฐานข้อมูล และเผยแพร่](gates-001-release.md): 8 เงื่อนไข ตั้งแต่ UX การเรียนถึงอนุมัติเผยแพร่
+- [ฐานระบบและ UX เริ่มต้น](./gates-001-core.md): 9 เงื่อนไข ตั้งแต่ฐานข้อมูลหลักถึง UX ห้องทดลอง
+- [การเรียน ฐานข้อมูล และเผยแพร่](./gates-001-release.md): 8 เงื่อนไข ตั้งแต่ UX การเรียนถึงอนุมัติเผยแพร่
 
 ## ประเด็น update ที่ต้องปิดก่อน contract
 
-[SA-001](index-foundation.md) (ทบทวนสัญญาระบบและการอัปเดต) อ้าง [DES-007 (Release และ trusted update)](../design/des-007.md) และ [REQ-030 (ตรวจข้อมูลอัปเดตจาก Desktop)](../../modules/app-shell/shared/requirements/req-030.md): แบบมี PrepareUpdate/InstallPreparedUpdate แต่ [BE-019 (ทำการตรวจอัปเดตและ Prepare/Install)](index-delivery.md) มี coverage check-only ให้ SA เสนอตาราง requirement/design/decision coverage และ disposition ไม่ตั้งข้อสรุปว่าต้องเพิ่มหรือตัด workflow เอง
+[SA-001](./index-foundation.md) (ทบทวนสัญญาระบบและการอัปเดต) อ้าง [DES-007 (Release และ trusted update)](../../modules/app-shell/build/contracts/des-007.md) และ [REQ-030 (ตรวจข้อมูลอัปเดตจาก Desktop)](../../modules/app-shell/shared/requirements/req-030.md): แบบมี PrepareUpdate/InstallPreparedUpdate แต่ [BE-019 (ทำการตรวจอัปเดตและ Prepare/Install)](./index-delivery.md) มี coverage check-only ให้ SA เสนอตาราง requirement/design/decision coverage และ disposition ไม่ตั้งข้อสรุปว่าต้องเพิ่มหรือตัด workflow เอง
 
 ถ้าเป็น technical/design clarification ให้ SA เตรียมแก้ในเขตตนผ่านผู้คุม ถ้าต้องเปลี่ยน requirement หรือเป็นทางเลือกธุรกิจให้ BA/ผู้ใช้ตัดสิน ถ้าเปลี่ยน frozen release scope ต้องมีคำสั่งผู้ใช้ PM amend แผนหลังคำตัดสินจริง ไม่ใช้ gate เป็นสิทธิ์เพิ่ม scope
 

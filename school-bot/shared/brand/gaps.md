@@ -6,11 +6,11 @@ owner: design
 > Rev 1 · แก้ล่าสุด 2026-11-02 · แก้โดย นายช่าง · ขอโดย ผู้ใช้ (แตกจาก brand.md ของ sketchbook ให้อ่านได้ทีละไฟล์)
 
 ของที่ยังไม่มีแบบ · module ไหนต้องใช้ ให้ออกแบบเข้า design system ก่อน (เสนอผู้ใช้อนุมัติ) แล้วค่อยใช้ในหน้า **ห้ามคิดเฉพาะหน้า**
-token ที่ยังไม่อนุมัติอยู่ท้าย [tokens.md](tokens.md)
+token ที่ยังไม่อนุมัติอยู่ท้าย [tokens.md](./tokens.md)
 
 | DSG | ต้องการอะไร | ใช้ที่ module | แนวทางเริ่มต้น (Proposed) |
 |---|---|---|---|
-| DSG-04 | ฟอร์ม: ช่องกรอก · combobox ค้นหา · error ใต้ช่อง | app-shell, teacher-web | ตาม [components/input.md](components/input.md) + radius/border |
+| DSG-04 | ฟอร์ม: ช่องกรอก · combobox ค้นหา · error ใต้ช่อง | app-shell, teacher-web | ตาม [components/input.md](./components/input.md) + radius/border |
 | DSG-05 | การ์ดคำถาม (เลือกตอบ · เรียงลำดับ · จับคู่ · สไลเดอร์) + ดาว 0–3 | quiz | แบบปุ่มนูน |
 | DSG-06 | การ์ดงาน + เมนู ⋯ + ป้าย sync | app-shell, my-work | ต่อยอดการ์ดงานจาก HomeV6A |
 | DSG-07 | ตารางข้อมูล + แถบตัวกรอง (ค้นหา เรียง แถวเยอะ) | teacher-web | component ใหม่ |

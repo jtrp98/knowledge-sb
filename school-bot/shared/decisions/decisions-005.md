@@ -20,7 +20,7 @@ owner: spec
 
 ## ผลต่อเอกสาร
 
-แทนประเด็นออฟไลน์ใน [decisions-004.md](decisions-004.md) รายละเอียดอยู่ใน REQ-034; จำนวนเครื่องตาม decisions-006.md และการย้ายพร้อมสิทธิ์ออฟไลน์เดิมตาม [decisions-007.md](decisions-007.md)
+แทนประเด็นออฟไลน์ใน [decisions-004.md](./decisions-004.md) รายละเอียดอยู่ใน REQ-034; จำนวนเครื่องตาม decisions-006.md และการย้ายพร้อมสิทธิ์ออฟไลน์เดิมตาม [decisions-007.md](./decisions-007.md)
 
 ## Change Log
 

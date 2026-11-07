@@ -2,7 +2,7 @@
 
 > แก้ล่าสุด 2026-11-02 · แก้โดย inspect · ขอโดย ผู้ใช้ (เรียบเรียงตามกติกาเอกสารใหม่ ความหมายไม่เปลี่ยน)
 
-ส่วนต่อของ [แผน TP-002](tp-002-fixture-plan-001.md) ทุก actual เป็น NOT_RUN ใช้ PF (Test Profile: สภาพแวดล้อมตรวจ) และรหัสหลักฐาน E ตาม [TP-001](tp-001.md#profiles)
+ส่วนต่อของ [แผน TP-002](./tp-002-fixture-plan-001.md) ทุก actual เป็น NOT_RUN ใช้ PF (Test Profile: สภาพแวดล้อมตรวจ) และรหัสหลักฐาน E ตาม [TP-001](./tp-001.md#profiles)
 
 ## FX-01 fake clock + monotonic rollback (offline window / TTL / replay window)
 
@@ -27,7 +27,7 @@
 
 วิธี: fake clock ของ FX-01 + fake local store (inject failpoint ที่ unlink/rename) · ห้ามใช้เวลาที่ UI ส่งเป็นความจริง (host สร้าง deleted_at/expires_at เอง)
 
-[การเตรียม การกระตุ้นเหตุการณ์ และสิ่งที่วัด](tp-002-fixture-clock-001-setup.md)
+[การเตรียม การกระตุ้นเหตุการณ์ และสิ่งที่วัด](./tp-002-fixture-clock-001-setup.md)
 
 
 ## คำย่อ

@@ -58,5 +58,5 @@ Persisted state: ทุก denied fixture คง License/binding/audit/result �
 ## หลักฐาน
 
 - [REQ-027 (admin License)](../../modules/app-shell/shared/requirements/req-027.md), [REQ-028 (activate/validate)](../../modules/app-shell/shared/requirements/req-028.md)
-- [S-LIC/S-OBS/S-GATE](traceability-001-license-setup.md), [admin fixtures](traceability-001-license-admin.md), [device contract](traceability-001-license-device.md)
-- [DES-002 Rev4](../design/des-002.md), [DES-004 Rev13](../design/des-004.md), [DES-012 Rev9](../design/des-012.md)
+- [S-LIC/S-OBS/S-GATE](../../modules/app-shell/build/test-plan/traceability-001-license-setup.md), [admin fixtures](../../modules/app-shell/build/test-plan/traceability-001-license-admin.md), [device contract](../../modules/app-shell/build/test-plan/traceability-001-license-device.md)
+- [DES-002 Rev4](../../modules/app-shell/build/contracts/des-002.md), [DES-004 Rev13](../../modules/app-shell/build/contracts/des-004.md), [DES-012 Rev9](../../../schoolbright-web/modules/school-bot/build/contracts/des-012.md)

@@ -52,4 +52,4 @@ owner: spec
 | REQ-051 | schoolbright-web/school-bot | F2/R11 | AC-051-* (คงเดิม) | [ข้อกำหนด](../../schoolbright-web/modules/school-bot/shared/requirements/req-051.md) |
 | REQ-052 | schoolbright-web/school-bot | F2/R12 | AC-052-* (คงเดิม) | [ข้อกำหนด](../../schoolbright-web/modules/school-bot/shared/requirements/req-052.md) |
 
-Quiz MVP ของทีมออกแบบยังไม่ส่งคะแนน SchoolBright ส่วนขอบเขต build เดิมยังเก็บอยู่ครบ ดู [คำถามเรื่องขอบเขต](oq.md) ก่อนนำงานส่งคะแนนเข้า MVP
+Quiz MVP ของทีมออกแบบยังไม่ส่งคะแนน SchoolBright ส่วนขอบเขต build เดิมยังเก็บอยู่ครบ ดู [คำถามเรื่องขอบเขต](./oq.md) ก่อนนำงานส่งคะแนนเข้า MVP

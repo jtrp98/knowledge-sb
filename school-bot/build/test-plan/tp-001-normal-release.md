@@ -90,4 +90,4 @@
 
 ## หลักฐาน
 
-- [ตาราง normal แยกตาม task](tp-001-normal-index.md) · [สัญญา Gateway–gRPC Rev4](../design/gateway-grpc-contract-001.md) · [DES-005 import state](../design/des-005-import-state.md)
+- [ตาราง normal แยกตาม task](./tp-001-normal-index.md) · [สัญญา Gateway–gRPC Rev4](../../modules/app-shell/build/contracts/gateway-grpc-contract-001.md) · [DES-005 import state](../../modules/quiz/build/contracts/des-005-import-state.md)

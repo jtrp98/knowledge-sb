@@ -7,7 +7,7 @@ owner: spec
 
 ## คำถาม
 
-Disposition ของ workflow อัปเดต Desktop (GAP-07 · REQ-030/BE-019 · ตาม [update-disposition-001](../../build/design/update-disposition-001.md)): คง PrepareUpdate/InstallPreparedUpdate หรือเปลี่ยนเป็น check-only?
+Disposition ของ workflow อัปเดต Desktop (GAP-07 · REQ-030/BE-019 · ตาม [update-disposition-001](../../modules/app-shell/build/contracts/update-disposition-001.md)): คง PrepareUpdate/InstallPreparedUpdate หรือเปลี่ยนเป็น check-only?
 
 ## มติ
 
@@ -21,7 +21,7 @@ Disposition ของ workflow อัปเดต Desktop (GAP-07 · REQ-030/BE-
 ## ผูกกับ
 
 - GAP-07 ปิดในระดับ disposition; coverage ต่อยอดได้ (TP001-048 แก้ + case ใหม่)
-- มติเดียวกันตอบพร้อมคำถาม EV-01..06 (สรุปข้อความให้ผู้ใช้ forward), UX Q1 (ยืนยัน License Gate ด่านแรก), UX Q4 (หมดสิทธิ์ระหว่างใช้งาน = ให้บันทึก+ขอหยุดหุ่นแล้วล็อก) — บันทึก sign-off ฝั่ง UX ที่ [uxui/int-001-entry.md](../../modules/app-shell/build/legacy-ux/int-001-entry.md)
+- มติเดียวกันตอบพร้อมคำถาม EV-01..06 (สรุปข้อความให้ผู้ใช้ forward), UX Q1 (ยืนยัน License Gate ด่านแรก), UX Q4 (หมดสิทธิ์ระหว่างใช้งาน = ให้บันทึก+ขอหยุดหุ่นแล้วล็อก) — บันทึก sign-off ฝั่ง UX ที่ [uxui/int-001-entry.md](../../modules/app-shell/design/legacy-ux/int-001-entry.md)
 
 ## Change Log
 

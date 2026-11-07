@@ -2,7 +2,7 @@
 
 > Rev 2 · แก้ล่าสุด 2026-11-02 · แก้โดย inspect · ขอโดย ผู้ใช้ (เรียบเรียงตามกติกาเอกสารใหม่ ความหมายไม่เปลี่ยน)
 
-ใช้กับ [แผน TP-002](tp-002-fixture-plan-001.md) ขอบเขตหก AC คงเดิมและผลจริงเป็น NOT_RUN
+ใช้กับ [แผน TP-002](./tp-002-fixture-plan-001.md) ขอบเขตหก AC คงเดิมและผลจริงเป็น NOT_RUN
 
 ## ตารางเกณฑ์ตรวจรับ
 
@@ -10,7 +10,7 @@
 
 | AC / reference | Fixture → TP case / ระดับ | Expected ที่ต้องวัด | Actual ของ deliverable / ข้อจำกัด |
 | --- | --- | --- | --- |
-| [AC-021-02 (หลังหยุดแล้วปล่อยคำตอบเก่าหรือ timer ค้าง ไม่มีคำสั่งท่าถัดไปออกไป) / BR-021-02 (คำตอบหรือ timer เก่าหลัง stop ต้องไม่เริ่มการเคลื่อนไหวถัดไป)](../../modules/arm-lab/shared/requirements/req-021.md) · [DES-001 (Desktop host และ IPC)](../design/des-001.md) Rev1 lifecycle | FX-03a/e → TP001-037, TP001-040 เฉพาะ stale generation / integration fake | หลัง stop ปล่อย callback/timer เก่าแล้ว next movement=0; drain/reap ก่อน stop | ครบในแผน; NOT_RUN; ไม่พิสูจน์ physical stop |
+| [AC-021-02 (หลังหยุดแล้วปล่อยคำตอบเก่าหรือ timer ค้าง ไม่มีคำสั่งท่าถัดไปออกไป) / BR-021-02 (คำตอบหรือ timer เก่าหลัง stop ต้องไม่เริ่มการเคลื่อนไหวถัดไป)](../../modules/arm-lab/shared/requirements/req-021.md) · [DES-001 (Desktop host และ IPC)](../../modules/app-shell/build/contracts/des-001.md) Rev1 lifecycle | FX-03a/e → TP001-037, TP001-040 เฉพาะ stale generation / integration fake | หลัง stop ปล่อย callback/timer เก่าแล้ว next movement=0; drain/reap ก่อน stop | ครบในแผน; NOT_RUN; ไม่พิสูจน์ physical stop |
 | [AC-024-02 (จำลอง transport error ระหว่างส่งท่าแล้วเห็นข้อผิดพลาดและไม่มีการส่งท่าเด…) / BR-024-02 (ความผิดพลาดการสื่อสารต้องแสดงให้ผู้ใช้เห็น และไม่ retry การเคลื่อนไหวเอง)](../../modules/arm-lab/shared/requirements/req-024.md) · TP001-040 | FX-03d → TP001-040 / integration fake; TP001-045 / manual รอคน | error ระหว่างส่งท่าแสดงต่อผู้ใช้; ท่าเดิม dispatch=1 ไม่มี auto retry | ครบในแผน; NOT_RUN; fake ไม่ปิด TP001-045/E-HW |
 | [AC-034-03 (ออฟไลน์ภายใน 3 วันจากตรวจสำเร็จล่าสุดใช้งานได้) / BR-034-03 (สิทธิ์ออฟไลน์ใช้ได้ 3 วันนับจากการตรวจออนไลน์สำเร็จล่าสุด…)](../../modules/app-shell/shared/requirements/req-034.md) · DES-001 gate | FX-01a/d → TP001-003 / unit clock + integration fake | exp−1s เข้าได้; restart ไม่เลื่อน checked_at/exp | ครบในแผน; NOT_RUN; fake credential/clock |
 | [AC-034-04 (ครบ 3 วันและติดต่อเซิร์ฟเวอร์ไม่ได้…) / BR-034-04 (ครบกำหนดต้องตรวจออนไลน์ใหม่)/05](../../modules/app-shell/shared/requirements/req-034.md) · DES-001 expiry | FX-01a/d + FX-03a → TP001-003 / unit + integration fake | exp/exp+1s+network fail ล็อกและแจ้งต่ออินเทอร์เน็ต; stale timer ไม่ dispatch | ครบในแผน; NOT_RUN; online/DB จริงยังไม่ตรวจ |

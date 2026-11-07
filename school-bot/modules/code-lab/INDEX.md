@@ -10,6 +10,6 @@ os: [windows, mac]
 ---
 # Code Lab
 
-[ข้อกำหนด](shared/requirements.md) · [UX เดิม](build/legacy-ux/int-002-labs-projects-code.md)
+[ข้อกำหนด](./shared/requirements.md) · [UX เดิม](./design/legacy-ux/int-002-labs-projects-code.md)
 
 ผู้ใช้ยืนยันแยก module Code Lab วันที่ 2026-11-02 แบบปัจจุบันใช้ int ที่เซ็นแล้ว ยังไม่มี Design canvas ของ module นี้

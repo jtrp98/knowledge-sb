@@ -2,7 +2,7 @@
 
 > แก้ล่าสุด 2026-11-02 · แก้โดย inspect · ขอโดย ผู้ใช้ (เรียบเรียงตามกติกาเอกสารใหม่ ความหมายไม่เปลี่ยน)
 
-ส่วนต่อของ [แผน TP-002](tp-002-fixture-plan-001.md) ทุก actual เป็น NOT_RUN ใช้ PF (Test Profile: สภาพแวดล้อมตรวจ) และรหัสหลักฐาน E ตาม [TP-001](tp-001.md#profiles)
+ส่วนต่อของ [แผน TP-002](./tp-002-fixture-plan-001.md) ทุก actual เป็น NOT_RUN ใช้ PF (Test Profile: สภาพแวดล้อมตรวจ) และรหัสหลักฐาน E ตาม [TP-001](./tp-001.md#profiles)
 
 ## FX-03 late callback / drain-stop / idle lost (fake engine เท่านั้น)
 
@@ -16,7 +16,7 @@
 
 วิธี: fake engine process/test bridge ตาม PF-HOST (spawn จริงเป็นโปรเซสจำลอง ส่ง JSON Lines ตามสคริปต์ delay/drop/dup/partial) — **ไม่เปิด HID/Serial จริง ไม่มีคำสั่งถึงหุ่นใด ๆ (dry-run เท่านั้น)**; cadence 3000 ms เป็นสมมติฐาน ไม่ใช้วัด stop latency
 
-[การเตรียม การกระตุ้นเหตุการณ์ และสิ่งที่วัด](tp-002-fixture-bridge-001-setup.md)
+[การเตรียม การกระตุ้นเหตุการณ์ และสิ่งที่วัด](./tp-002-fixture-bridge-001-setup.md)
 
 
 ## คำย่อ

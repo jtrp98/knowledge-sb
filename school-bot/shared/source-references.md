@@ -12,19 +12,19 @@ owner: spec
 
 ## Source ปัจจุบัน
 
-เริ่มจาก [ขอบเขตโมดูล](../build/design/modules.md) และ [runtime/configuration](../build/design/service-runtime-001.md) ของ `sb-web-school-robot` โดย Desktop และ engines อยู่ใต้ `app/` กับ `engines/` เว็บครูและ Admin อยู่ใต้ `frontend/` และบริการ .NET กับ Protobuf contracts อยู่ใต้ `backend/` พาธในหัวข้อหลักฐานด้านล่างอ้างตำแหน่งในช่วงที่ตรวจเดิม
+เริ่มจาก [ขอบเขตโมดูล](../build/architecture/modules.md) และ [runtime/configuration](../build/architecture/service-runtime-001.md) ของ `sb-web-school-robot` โดย Desktop และ engines อยู่ใต้ `app/` กับ `engines/` เว็บครูและ Admin อยู่ใต้ `frontend/` และบริการ .NET กับ Protobuf contracts อยู่ใต้ `backend/` พาธในหัวข้อหลักฐานด้านล่างอ้างตำแหน่งในช่วงที่ตรวจเดิม
 
 ## ข้อกำหนดและขอบเขต
 
-อ่านกฎธุรกิจและเกณฑ์ตรวจรับจาก [สารบัญ requirement](requirements-index.md) และอ่านขอบเขตวันนี้จาก [scope.md](scope.md) รายการความสามารถฐานเดิมอยู่ใน [scope-baseline-001.md](scope-baseline-001.md)
+อ่านกฎธุรกิจและเกณฑ์ตรวจรับจาก [สารบัญ requirement](./requirements-index.md) และอ่านขอบเขตวันนี้จาก [scope.md](./scope.md) รายการความสามารถฐานเดิมอยู่ใน [scope-baseline-001.md](./scope-baseline-001.md)
 
 ## มติประกอบแหล่งอ้างอิง
 
-ผู้ใช้ในแชต 2026-10-21 ยืนยัน [มติ 001 (จากคำตอบผู้ใช้)](decisions/decisions-001.md), [มติ 014 (Guest พื้นที่ร่วม การนำงานและประวัติเข้าบัญชี)](decisions/decisions-014.md), [มติ 015 (ถังขยะ Guest ผู้ร่างหลักสูตร และขอบเขตครู)](decisions/decisions-015.md), [มติ 016 (ผู้อนุมัติภาพรวมและการจัดทำข้อเสนอหุ่น/OS)](decisions/decisions-016.md) และ [มติ 019 (Windows 11 25H2 x64)](decisions/decisions-019.md) ส่วน [มติ 017 (ให้รองรับ Windows 10 x64 และทบทวนขั้นต่ำ)](decisions/decisions-017.md) และ [มติ 018 (ทดสอบแพ็กเกจเดิมก่อนปรับ Setup)](decisions/decisions-018.md) เป็นประวัติที่ถูกแทนแล้ว ไม่ใช้กำหนดเป้าหมาย OS วันนี้
+ผู้ใช้ในแชต 2026-10-21 ยืนยัน [มติ 001 (จากคำตอบผู้ใช้)](./decisions/decisions-001.md), [มติ 014 (Guest พื้นที่ร่วม การนำงานและประวัติเข้าบัญชี)](./decisions/decisions-014.md), [มติ 015 (ถังขยะ Guest ผู้ร่างหลักสูตร และขอบเขตครู)](./decisions/decisions-015.md), [มติ 016 (ผู้อนุมัติภาพรวมและการจัดทำข้อเสนอหุ่น/OS)](./decisions/decisions-016.md) และ [มติ 019 (Windows 11 25H2 x64)](./decisions/decisions-019.md) ส่วน [มติ 017 (ให้รองรับ Windows 10 x64 และทบทวนขั้นต่ำ)](./decisions/decisions-017.md) และ [มติ 018 (ทดสอบแพ็กเกจเดิมก่อนปรับ Setup)](./decisions/decisions-018.md) เป็นประวัติที่ถูกแทนแล้ว ไม่ใช้กำหนดเป้าหมาย OS วันนี้
 
 ## สัญญา transport
 
-เส้นทาง client ใช้ HTTP API Gateway (`sb-api-gateway`) แล้วเรียก SchoolBot gRPC service รายละเอียดอ่าน Gateway integration (เส้นทางและ controller) และ [DES-012 (Auth ข้ามระบบสำหรับเว็บโรงเรียน, admin และ Desktop)](../build/design/des-012.md) ข้อความ API จากฐานเดิมใช้เป็นหลักฐานช่วงตรวจ ส่วนสัญญาที่ลิงก์กำหนดเส้นทาง transport ที่ใช้วันนี้
+เส้นทาง client ใช้ HTTP API Gateway (`sb-api-gateway`) แล้วเรียก SchoolBot gRPC service รายละเอียดอ่าน Gateway integration (เส้นทางและ controller) และ [DES-012 (Auth ข้ามระบบสำหรับเว็บโรงเรียน, admin และ Desktop)](../../schoolbright-web/modules/school-bot/build/contracts/des-012.md) ข้อความ API จากฐานเดิมใช้เป็นหลักฐานช่วงตรวจ ส่วนสัญญาที่ลิงก์กำหนดเส้นทาง transport ที่ใช้วันนี้
 
 ## ยังไม่ยืนยัน
 
@@ -48,4 +48,4 @@ owner: spec
 
 - หลักฐาน source เฉพาะเรื่องอยู่ในแต่ละ REQ (Requirement หรือข้อกำหนด)
 - source-review-002 (หลักฐานบัญชีและฐานข้อมูลเดิมสี่ฐาน) อ้างพาธจาก Academic repository
-- ตำแหน่งอ้างอิง transport เดิมตรึง Gateway integration Rev3 และ [DES-012 (Auth ข้ามระบบสำหรับเว็บโรงเรียน, admin และ Desktop)](../build/design/des-012.md) Rev9 ปัจจุบันไฟล์ Gateway integration ระบุ Rev5 ส่วน [DES-012 (Auth ข้ามระบบสำหรับเว็บโรงเรียน, admin และ Desktop)](../build/design/des-012.md) ยังคง Rev9 การเรียบเรียงนี้ไม่แก้ Rev ของสัญญาเหล่านั้น
+- ตำแหน่งอ้างอิง transport เดิมตรึง Gateway integration Rev3 และ [DES-012 (Auth ข้ามระบบสำหรับเว็บโรงเรียน, admin และ Desktop)](../../schoolbright-web/modules/school-bot/build/contracts/des-012.md) Rev9 ปัจจุบันไฟล์ Gateway integration ระบุ Rev5 ส่วน [DES-012 (Auth ข้ามระบบสำหรับเว็บโรงเรียน, admin และ Desktop)](../../schoolbright-web/modules/school-bot/build/contracts/des-012.md) ยังคง Rev9 การเรียบเรียงนี้ไม่แก้ Rev ของสัญญาเหล่านั้น

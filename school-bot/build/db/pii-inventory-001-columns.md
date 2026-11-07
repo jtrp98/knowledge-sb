@@ -2,14 +2,14 @@
 
 > แก้ล่าสุด 2026-11-02 · แก้โดย arch · ขอโดย ผู้ใช้ (เรียบเรียงตามกติกาเอกสารใหม่ ความหมายไม่เปลี่ยน)
 
-[กลับเอกสารหลัก](pii-inventory-001.md)
+[กลับเอกสารหลัก](./pii-inventory-001.md)
 
 ## 3. รายตาราง — เฉพาะคอลัมน์ที่เป็น PII/identifier ของบุคคล
 
 | ตาราง | คอลัมน์ | ชนิด | ประเภทข้อมูล | หมายเหตุ |
 |---|---|---|---|---|
 | SchoolBotIdempotency | Principal | varchar(512) | quasi-identifier | สตริงตัวตนผู้เรียก operation |
-| SchoolBotIdempotency | ResultCipher | bytea | secret (ciphertext ของ response) | เก็บ response เข้ารหัสของ **ทุก operation** ที่ใช้ idempotency ไม่ใช่เฉพาะ create-license (ที่มี license key ตาม [SEC001-009 (การคุ้มครอง key/token และผล replay)](../security.md)) — ต้องพิจารณาเนื้อหาตาม operation จริง |
+| SchoolBotIdempotency | ResultCipher | bytea | secret (ciphertext ของ response) | เก็บ response เข้ารหัสของ **ทุก operation** ที่ใช้ idempotency ไม่ใช่เฉพาะ create-license (ที่มี license key ตาม [SEC001-009 (การคุ้มครอง key/token และผล replay)](../security/security.md)) — ต้องพิจารณาเนื้อหาตาม operation จริง |
 | SchoolBotAuditEvent | Actor | varchar(512) | quasi-identifier | ตัวตนผู้กระทำทุก audit event |
 | SchoolBotAuditEvent | Reason | varchar(1000) | free-text อาจซ้อน PII | ห้ามกรอกชื่อบุคคล (คุมที่ application) |
 | SchoolBotSession | AccountId | integer NULL | pseudonymous identifier | บัญชี legacy (Master DB) — เป็น NULL ได้ตาม DDL |
@@ -49,7 +49,7 @@
 
 ตารางที่ไม่มีคอลัมน์ PII เฉพาะตัว (นอกจาก CreateBy/UpdateBy ร่วม): SchoolBotLicense, SchoolBotLicenseBinding, SchoolBotRelease, SchoolBotLevel, SchoolBotCurriculum, SchoolBotLesson, SchoolBotMission, SchoolBotActivity, SchoolBotQuestionBank, SchoolBotCourseRun, SchoolBotScoringPolicy, SchoolBotCourseRunActivity, SchoolBotGradingJob, SchoolBotScoreMapping
 
-การจำแนก device/crypto identifiers มีข้อความเดิมขัดกัน ต้องให้ jpo และเจ้าของข้อมูลตัดสินตาม [รายการที่ยังไม่ยืนยันในเอกสารหลัก](pii-inventory-001.md#ยังไม่ยืนยัน)
+การจำแนก device/crypto identifiers มีข้อความเดิมขัดกัน ต้องให้ jpo และเจ้าของข้อมูลตัดสินตาม [รายการที่ยังไม่ยืนยันในเอกสารหลัก](./pii-inventory-001.md#ยังไม่ยืนยัน)
 
 ## หลักฐาน
 

@@ -2,8 +2,8 @@
 
 แผนเดียวของ project; Task ID และ Depends ใช้คู่กับ module ในแถวเดียวกันเพื่อแยก ID เดิมที่ซ้ำกัน รายละเอียดขอบเขตและประวัติเดิม:
 
-- [crm-ai-support](crm-ai-support--index.md)
-- [crm-case-dashboard](crm-case-dashboard--index.md)
+- [crm-ai-support](./crm-ai-support--index.md)
+- [crm-case-dashboard](./crm-case-dashboard--index.md)
 
 ## Tasks
 

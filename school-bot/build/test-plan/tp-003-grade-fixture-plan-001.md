@@ -2,7 +2,7 @@
 
 > Rev 2 · แก้ล่าสุด 2026-11-02 · แก้โดย inspect · ขอโดย ผู้ใช้ (เรียบเรียงตามกติกาเอกสารใหม่ ความหมายไม่เปลี่ยน)
 
-อ้างอิง: [SA-004 Rev2](../design/export-proof-pack-001.md) (5 gates + synthetic fixtures หลัก), [DES-008 (Mapping หลักสูตรกับช่องคะแนน SchoolBright) Rev5](../design/des-008.md), [DES-009 (Preview ยืนยัน และส่งคะแนนกลับ SchoolBright) Rev4](../design/des-009.md), [กฎ mapping/export Rev1](../design/grade-rules-032-034.md), [REQ-049 (Mapping หลักสูตรกับช่องคะแนน SchoolBright)](../../../schoolbright-web/modules/school-bot/shared/requirements/req-049.md)..[REQ-052 (สิทธิ์ การส่งซ้ำ และ audit คะแนน)](../../../schoolbright-web/modules/school-bot/shared/requirements/req-052.md), [TP-002 fixture plan Rev1](tp-002-fixture-plan-001.md), [transport กลางของ index](index.md). เอกสารนี้เป็น**แผนเตรียมเท่านั้น** (docs-only) ไม่มีการรัน fixture จริง ทุก actual=NOT_RUN ไม่ใช่ QA PASS และไม่ปิด gate ใดของ SA-004
+อ้างอิง: [SA-004 Rev2](../../../schoolbright-web/modules/school-bot/build/contracts/export-proof-pack-001.md) (5 gates + synthetic fixtures หลัก), [DES-008 (Mapping หลักสูตรกับช่องคะแนน SchoolBright) Rev5](../../../schoolbright-web/modules/school-bot/build/contracts/des-008.md), [DES-009 (Preview ยืนยัน และส่งคะแนนกลับ SchoolBright) Rev4](../../../schoolbright-web/modules/school-bot/build/contracts/des-009.md), [กฎ mapping/export Rev1](../../modules/quiz/build/contracts/grade-rules-032-034.md), [REQ-049 (Mapping หลักสูตรกับช่องคะแนน SchoolBright)](../../../schoolbright-web/modules/school-bot/shared/requirements/req-049.md)..[REQ-052 (สิทธิ์ การส่งซ้ำ และ audit คะแนน)](../../../schoolbright-web/modules/school-bot/shared/requirements/req-052.md), [TP-002 fixture plan Rev1](./tp-002-fixture-plan-001.md), [transport กลางของ index](./index.md). เอกสารนี้เป็น**แผนเตรียมเท่านั้น** (docs-only) ไม่มีการรัน fixture จริง ทุก actual=NOT_RUN ไม่ใช่ QA PASS และไม่ปิด gate ใดของ SA-004
 
 ## หลักการกลาง (ต่อ TP-002)
 
@@ -16,14 +16,14 @@
 
 | รายละเอียด | จุดตรวจ |
 |---|---|
-| [GF-01 สูตร/ปัด/preview ต่อช่อง (G-PARITY)](tp-003-grade-fixture-plan-001-gf-01.md) | ชุดข้อมูล วิธีจำลอง และผลที่คาดของกลุ่ม |
-| [GF-02 derived totals/เกรด parity 100% + assignment semantics (G-PARITY)](tp-003-grade-fixture-plan-001-gf-02.md) | ชุดข้อมูล วิธีจำลอง และผลที่คาดของกลุ่ม |
-| [GF-03 writer race/xmin CAS/advisory lock (G-COEXIST)](tp-003-grade-fixture-plan-001-gf-03.md) | ชุดข้อมูล วิธีจำลอง และผลที่คาดของกลุ่ม |
-| [GF-04 ScoreData/identifier/detail row/receipt shape (G-TARGET)](tp-003-grade-fixture-plan-001-gf-04.md) | ชุดข้อมูล วิธีจำลอง และผลที่คาดของกลุ่ม |
-| [GF-05 สิทธิ์/บริบท/lock/SubmitPeriod/override ฝั่ง server (G-AUTHZ)](tp-003-grade-fixture-plan-001-gf-05.md) | ชุดข้อมูล วิธีจำลอง และผลที่คาดของกลุ่ม |
-| [GF-06 durable receipt/audit + crash ladder (G-DB — จำลองบน test DB)](tp-003-grade-fixture-plan-001-gf-06.md) | ชุดข้อมูล วิธีจำลอง และผลที่คาดของกลุ่ม |
+| [GF-01 สูตร/ปัด/preview ต่อช่อง (G-PARITY)](./tp-003-grade-fixture-plan-001-gf-01.md) | ชุดข้อมูล วิธีจำลอง และผลที่คาดของกลุ่ม |
+| [GF-02 derived totals/เกรด parity 100% + assignment semantics (G-PARITY)](./tp-003-grade-fixture-plan-001-gf-02.md) | ชุดข้อมูล วิธีจำลอง และผลที่คาดของกลุ่ม |
+| [GF-03 writer race/xmin CAS/advisory lock (G-COEXIST)](./tp-003-grade-fixture-plan-001-gf-03.md) | ชุดข้อมูล วิธีจำลอง และผลที่คาดของกลุ่ม |
+| [GF-04 ScoreData/identifier/detail row/receipt shape (G-TARGET)](./tp-003-grade-fixture-plan-001-gf-04.md) | ชุดข้อมูล วิธีจำลอง และผลที่คาดของกลุ่ม |
+| [GF-05 สิทธิ์/บริบท/lock/SubmitPeriod/override ฝั่ง server (G-AUTHZ)](./tp-003-grade-fixture-plan-001-gf-05.md) | ชุดข้อมูล วิธีจำลอง และผลที่คาดของกลุ่ม |
+| [GF-06 durable receipt/audit + crash ladder (G-DB — จำลองบน test DB)](./tp-003-grade-fixture-plan-001-gf-06.md) | ชุดข้อมูล วิธีจำลอง และผลที่คาดของกลุ่ม |
 
-[ตาราง AC → fixture ครบชุด](tp-003-grade-fixture-plan-001-coverage.md)
+[ตาราง AC → fixture ครบชุด](./tp-003-grade-fixture-plan-001-coverage.md)
 
 ## ข้อจำกัด — สิ่งที่ต้องรอของจริงก่อน runtime
 

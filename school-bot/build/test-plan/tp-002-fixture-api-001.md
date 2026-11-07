@@ -2,7 +2,7 @@
 
 > แก้ล่าสุด 2026-11-02 · แก้โดย inspect · ขอโดย ผู้ใช้ (เรียบเรียงตามกติกาเอกสารใหม่ ความหมายไม่เปลี่ยน)
 
-ส่วนต่อของ [แผน TP-002](tp-002-fixture-plan-001.md) ทุก actual เป็น NOT_RUN ใช้ PF (Test Profile: สภาพแวดล้อมตรวจ) และรหัสหลักฐาน E ตาม [TP-001](tp-001.md#profiles)
+ส่วนต่อของ [แผน TP-002](./tp-002-fixture-plan-001.md) ทุก actual เป็น NOT_RUN ใช้ PF (Test Profile: สภาพแวดล้อมตรวจ) และรหัสหลักฐาน E ตาม [TP-001](./tp-001.md#profiles)
 
 ## FX-04 lost response ตอน explicit import (receipt/tombstone)
 
@@ -26,7 +26,7 @@
 
 วิธี: stub School DB resolver จาก synthetic dataset + hash แนบทุก run (SQL หากมีใช้เป็นข้อความประกอบ ไม่ execute) — **synthetic ติดป้าย test-only** จนได้ resolver roster/status/move/term + tenant alias proof จาก legacy/sys ตาม gap-sync-review §ผู้รับต่อ; สิทธิ์ไม่ยกจาก client/cType
 
-[การเตรียม การกระตุ้นเหตุการณ์ และสิ่งที่วัด](tp-002-fixture-api-001-setup.md)
+[การเตรียม การกระตุ้นเหตุการณ์ และสิ่งที่วัด](./tp-002-fixture-api-001-setup.md)
 
 
 ## คำย่อ

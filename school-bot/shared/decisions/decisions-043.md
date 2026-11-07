@@ -13,8 +13,8 @@ owner: spec
 
 ## ผลการอนุมัติ
 
-- UX-005: [admin หลักสูตร/คลังข้อสอบ](../../../schoolbright-web/modules/school-bot/build/legacy-ux/int-006-admin-curriculum.md) และ companion ทั้งชุด อนุมัติ Q39–Q42 ครบตามร่างที่ตรวจแล้ว
-- UX-007: [ข้อสอบ/นโยบาย/หน้าครู/เลื่อน Level](../../modules/quiz/build/legacy-ux/int-007-attempt-policy.md) และ companion ทั้งชุด อนุมัติ Q43–Q46 ครบ รวม delta042 ที่เชื่อม UX-004
+- UX-005: [admin หลักสูตร/คลังข้อสอบ](../../../schoolbright-web/modules/school-bot/design/legacy-ux/int-006-admin-curriculum.md) และ companion ทั้งชุด อนุมัติ Q39–Q42 ครบตามร่างที่ตรวจแล้ว
+- UX-007: [ข้อสอบ/นโยบาย/หน้าครู/เลื่อน Level](../../modules/quiz/design/legacy-ux/int-007-attempt-policy.md) และ companion ทั้งชุด อนุมัติ Q43–Q46 ครบ รวม delta042 ที่เชื่อม UX-004
 - UX ที่เซ็นแล้วรวม 7/7 ชุด ผู้อนุมัติ: ผู้ใช้ วันที่ 2026-10-26; ไม่ถาม Q39–Q46 ซ้ำ
 - T0–T2 ใช้ Codex; T3–T5 ใช้ AGY ตามผู้ใช้ยืนยัน กติกา --no-fallback เดิมคงอยู่
 

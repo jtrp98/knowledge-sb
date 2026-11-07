@@ -25,5 +25,5 @@ Setup: server หนึ่ง host/process สอง service/adapter instances; 
 
 ## หลักฐาน
 
-- [REQ-035 (ปลดเครื่องและย้าย Key เดิม)](../../modules/app-shell/shared/requirements/req-035.md), [DES-002 Rev4](../design/des-002.md)
-- [H-LIC/H-OBS/H-GATE](traceability-001-license-host-setup.md), [pack BE-005/BE-007](traceability-001-license-host-pack.md)
+- [REQ-035 (ปลดเครื่องและย้าย Key เดิม)](../../modules/app-shell/shared/requirements/req-035.md), [DES-002 Rev4](../../modules/app-shell/build/contracts/des-002.md)
+- [H-LIC/H-OBS/H-GATE](../../modules/app-shell/build/test-plan/traceability-001-license-host-setup.md), [pack BE-005/BE-007](../../modules/app-shell/build/test-plan/traceability-001-license-host-pack.md)
