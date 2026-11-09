@@ -9,7 +9,7 @@ status: released
 
 > วิธีใช้เอกสารกับ BAAN ปัจจุบัน: ดู [คู่มือ knowledge](../README.md#baan-0290) ชื่อผู้ทำงาน สถานะ และผลตรวจเดิมคงตาม source; การปรับคู่มือไม่ใช่ผลตรวจรับหรือ approval ใหม่
 >
-> แก้ล่าสุด: 2026-11-07 · สถานะ: **ปิดโครงการส่งมอบเสร็จสมบูรณ์ (Phase 7 Complete / Handover & Release Ready)**  
+> แก้ล่าสุด: 2026-11-08 · สถานะ: **ปิดโครงการส่งมอบเสร็จสมบูรณ์ (Phase 7 Complete + Lesson Missions F3 Released)**  
 > รับผิดชอบโดย: Lead Technical Engineer
 
 SchoolBot เป็นระบบสำหรับการเรียนรู้การเขียนโปรแกรมและควบคุมแขนกลหุ่นยนต์สำหรับนักเรียนและครูในโรงเรียน ครอบคลุมพื้นที่สร้างสรรค์ 3 รูปแบบ: **Block Lab** (โปรแกรมบล็อก), **Arm Lab** (ควบคุมและจำลองแขนกล 6 แกน), และ **Code Lab** (เขียนโปรแกรม Python) พร้อมระบบบทเรียน การสอบวัดผล การตรวจอัตโนมัติ และการส่งคะแนนเข้าสู่ระบบทะเบียน SchoolBright
@@ -46,7 +46,7 @@ SchoolBot เป็นระบบสำหรับการเรียนร�
 | code-lab | Code Lab | draft | 2026-11-02 | app-shell, my-work | [modules/code-lab](modules/code-lab/INDEX.md) |
 | game-library | game-library (สารบัญ module) | draft | 2026-11-06 | app-shell, my-work, quiz | [modules/game-library](modules/game-library/INDEX.md) |
 | my-work | my-work (สารบัญ module) | draft | 2026-11-04 | app-shell | [modules/my-work](modules/my-work/INDEX.md) |
-| quiz | บทเรียนและ Quiz (สารบัญ module) | draft | 2026-11-06 | app-shell, schoolbright-web/school-bot | [modules/quiz](modules/quiz/INDEX.md) |
+| quiz | บทเรียนและ Quiz (สารบัญ module) | released | 2026-11-08 | app-shell, schoolbright-web/school-bot | [modules/quiz](modules/quiz/INDEX.md) |
 
 **module ที่อยู่ project อื่นแต่เกี่ยวกับ project นี้**
 
