@@ -1,20 +1,20 @@
 # ขอบเขตโมดูล
 
-> Rev 4 · แก้ล่าสุด 2026-11-05 · แก้โดย นายช่าง · ขอโดย ผู้ใช้ (ตรวจตำแหน่งและ implementation ปัจจุบัน)
+> Rev 5 · แก้ล่าสุด 2026-11-09 · แก้โดย นายช่าง · ขอโดย ผู้ใช้ (ตรวจตำแหน่งและ implementation ปัจจุบัน @ bdde172)
 
 ## Implementation ปัจจุบัน
 
-ตรวจจาก `target/sb-web-school-robot` ที่ commit `d8f27d3` รายละเอียด runtime และการตั้งค่าอยู่ใน [service-runtime-001.md](./service-runtime-001.md)
+ตรวจจาก `target/sb-web-school-robot` ที่ commit `bdde172` (สาขา `dev/golf`) รายละเอียด runtime และการตั้งค่าอยู่ใน [service-runtime-001.md](./service-runtime-001.md)
 
 | ส่วน | ตำแหน่งและเส้นทางการทำงาน |
 |---|---|
-| Desktop | [app/main.go](../../../../target/sb-web-school-robot/app/main.go) เปิด Wails และฝัง React frontend จาก `app/frontend/dist` หน้า Lab เรียก typed client ที่ [core/client.ts](../../../../target/sb-web-school-robot/app/frontend/src/core/client.ts) เพื่อเข้าถึง Go host |
+| Desktop Client | [app/main.go](../../../../target/sb-web-school-robot/app/main.go) เปิด Wails และฝัง React frontend จาก `app/frontend/dist` รองรับ Lesson Missions D1–D4, แผนที่ด่าน Island Map, และเรียก typed client ที่ [core/client.ts](../../../../target/sb-web-school-robot/app/frontend/src/core/client.ts) เพื่อเข้าถึง Go host |
 | Block Lab | Host route `block-programming` ไป Mixly สำหรับสร้างโค้ด คอมไพล์ และ Serial monitor โดย `program.upload` เปิดใน route บน Windows |
-| Arm Lab | Host route `robot-control` ไป Zide สำหรับค้นหาอุปกรณ์และควบคุมแขนกล เส้นทางจำลองเลือกจากการตั้งค่าของ Go host |
+| Arm Lab | Host route `robot-control` ไป Zide สำหรับค้นหาอุปกรณ์และควบคุมแขนกล รองรับ 3D Kinematics, จอแสดงพิกัด XYZ, และ Z-floor safety guard ป้องกันแขนกลกระแทกพื้น |
 | Code Lab | Host route `coding-adventure/program.run` ไป demo engine ซึ่งแปลงชุดคำสั่ง DSL แบบจำกัดเป็นคำสั่งสำหรับตัวจำลอง |
-| เว็บครู | [frontend/app/(teacher)](<>) มี UI จัดการการเรียนรู้และเรียก HTTP ผ่าน [learning-api.ts](../../../../target/sb-web-school-robot/frontend/lib/api/learning-api.ts) |
-| Admin | [frontend/app/(admin)](<>) มีหน้า TAdmin login แยกและใช้ Admin BFF ส่ง staff assertion ไป Gateway |
-| Backend | [backend/ServiceSchoolBot.slnx](../../../../target/sb-web-school-robot/backend/ServiceSchoolBot.slnx) แยก API, Application, Domain และ Infrastructure การเข้า backend ผ่าน gRPC อ้าง [Protobuf contracts](../../../../target/sb-web-school-robot/backend/src/ServiceSchoolBot.Infrastructure/Protos/ServiceSchoolBot) |
+| เว็บครู | [frontend/app/(teacher)](../../../../target/sb-web-school-robot/frontend/app/(teacher)) จัดโครงสร้าง Feature-Based ใน `frontend/features/{auth, curriculum, foundation, management}` มี UI จัดการการเรียนรู้ ตรวจผลงาน และเรียก HTTP ผ่าน [learning-api.ts](../../../../target/sb-web-school-robot/frontend/lib/api/learning-api.ts) |
+| Admin | [frontend/app/(admin)](../../../../target/sb-web-school-robot/frontend/app/(admin)) จัดโครงสร้างใน `frontend/features/{admin, licenses, releases}` มีหน้า TAdmin OTP login แยก และใช้ Admin BFF ส่งคำขอพร้อม `X-Request-Id` ไป Gateway |
+| Backend | [backend/ServiceSchoolBot.slnx](../../../../target/sb-web-school-robot/backend/ServiceSchoolBot.slnx) แยก API, Application, Domain และ Infrastructure ให้บริการ 6 gRPC services อ้าง [Protobuf contracts](../../../../target/sb-web-school-robot/backend/src/ServiceSchoolBot.Infrastructure/Protos/ServiceSchoolBot) (รวม `LessonMissionService`) |
 
 การเลือก engine ตรวจจาก [routes.go](../../../../target/sb-web-school-robot/app/internal/engine/routes.go) และ [manager.go](../../../../target/sb-web-school-robot/app/internal/engine/manager.go) ขอบเขตคำสั่ง Code Lab อยู่ใน [demo.go](../../../../target/sb-web-school-robot/app/internal/engine/demo.go)
 
@@ -73,4 +73,4 @@ Sample อยู่ใน namespace และ execution path แยก ไม่
 - `AppView.tsx:247`
 - `app/internal/engine/manager.go:43`
 
-สามรายการด้านบนเป็นหลักฐานของฉบับก่อน ส่วนลิงก์ในหัวข้อ Implementation ปัจจุบันอ้าง checkout ที่ผู้ใช้ระบุเมื่อ 2026-11-05
+สามรายการด้านบนเป็นหลักฐานของฉบับก่อน ส่วนลิงก์ในหัวข้อ Implementation ปัจจุบันอ้าง checkout ที่ commit `bdde172` ณ 2026-11-09
