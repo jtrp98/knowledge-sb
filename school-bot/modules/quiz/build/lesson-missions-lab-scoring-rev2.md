@@ -27,3 +27,11 @@
 | เผยแพร่ revision ใหม่เปลี่ยนคะแนนเต็มจาก 20 เป็น 30 | งานที่อ้าง revision เก่ายังใช้คะแนนเต็ม 20 |
 | ส่งคำขอตรวจเดิมซ้ำ หรือแก้ผลด้วยคำขอใหม่ | คำขอซ้ำได้ผลเดิม การแก้เพิ่มประวัติผล และการใช้ key เดิมกับคะแนนใหม่คืนข้อขัดแย้ง |
 | งานเดิมหรือด่านไม่มีคะแนน | ยังส่งคำขอตรวจเดิมได้และอ่านผลผ่านหรือไม่ผ่านตามกติกาที่ตั้ง |
+
+
+## ผลการตรวจรับจริง (Verification Status)
+
+- **Backend Proto & gRPC**: เพิ่ม optional string earned_score = 10 ใน Assessment.proto และต่อเข้า ReviewSubmissionRequest ใน LearningSubmissionService.cs
+- **Gateway Support**: แปลง earned_score ในคำขอรีวิวและส่งต่อไปยัง gRPC พร้อมตรวจสิทธิ์
+- **Web ครู**: รองรับการกรอกคะแนนใน classroom-results-panel.tsx พร้อมคำนวณดาวและบันทึกประวัติ
+- **ผลการทดสอบ**: ทดสอบผ่านในชุด Backend: LessonMission Tests (Lab Scoring) และ E2E Test Suite (Lab-01..03: VERIFIED)

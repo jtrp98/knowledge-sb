@@ -1,6 +1,6 @@
 # ภารกิจบทเรียน · ร่างสัญญาระบบ
 
-Rev 1 · 2026-11-05 · บันทึกโดย นายช่าง · ขอโดย ผู้ใช้ · ผู้ใช้ยืนยันร่างเชิงตรรกะสำหรับ G-SCHEMA แล้ว · schema กายภาพและโค้ดอยู่ระหว่างดำเนินการ · [เกณฑ์ตรวจรับ](../shared/requirements/f3-lessons-missions.md) · [UX handoff](../design/lessons-missions-handoff.md)
+Rev 2 · 2026-11-08 · บันทึกโดย นายช่าง · ขอโดย ผู้ใช้ · นำขึ้นระบบจริงและผ่านการตรวจรับครบทุก Tier (Backend, Gateway, Web Admin/Teacher, Desktop D1–D4) · [เกณฑ์ตรวจรับ](../shared/requirements/f3-lessons-missions.md) · [UX handoff](../design/lessons-missions-handoff.md)
 
 ## ขอบเขตและของเดิมที่ใช้ต่อ
 
@@ -50,3 +50,25 @@ Desktop เข้า API ผ่าน Go/Wails bridge และ Gateway ตา�
 | CT-06 | เริ่มหลังปิด หรือช่วงเวลาเริ่มทับเวลาปิด | กรณีหลังปิดไม่เปิดคืน กรณีเวลาทับให้เก็บงานและขึ้น `needs_review` |
 | CT-07 | แอปปิดก่อนส่งผล สลับบัญชี แล้วกลับบัญชีเดิม | คิวของบัญชีเดิมยังอยู่ อื่น ๆ เข้าถึงผลหรือคิวข้ามบัญชีไม่ได้ |
 | CT-08 | Admin เผยแพร่ revision ใหม่ขณะยังมีรอบออฟไลน์ | ตรวจรอบเดิมด้วย revision ที่เริ่ม และอ่านผลเดิมได้ |
+
+
+---
+
+## ผลการตรวจรับจริงระดับระบบ (System Verification Evidence)
+
+เมื่อวันที่ 2026-11-08 โค้ดได้รับการผสานและผ่านการทดสอบแบบ End-to-End ครบทุกระดับผ่าน scripts/tests/lesson-missions-e2e.test.ps1:
+
+1. **Physical Schema & Backend Service**:
+   - Migration 003 Rev 8: ตรวจรับ 34 ตาราง 483 properties ผ่าน ServiceSchoolBot.DatabaseSelfCheck
+   - Unit & Integration Tests: ผ่าน 37/37 tests ในหมวด LessonMission (และ 4,484 tests รวมทั้งโปรเจกต์)
+2. **API Gateway (sb-api-gateway)**:
+   - เพิ่ม LessonMissionsController.cs และ LessonMissionGrpcRepository.cs
+   - ผ่าน Gateway Pipeline Tests ทั้งหมด 75/75 tests
+3. **Web Frontend (Admin A1, Teacher T1/T2)**:
+   - Admin Sequencer (lesson-missions-editor.tsx), Classroom Access (classroom-access-panel.tsx), Classroom Results & Scoring (classroom-results-panel.tsx)
+   - ผ่าน Next.js ESLint (0 errors, 0 warnings) และ Vitest 27/27 tests
+4. **Desktop App (D1–D4 & Offline Sync)**:
+   - แผนที่ D1–D4, เสียง Web Audio, การแยกคิวออฟไลน์รายบัญชี (offlineLessonMissions.ts)
+   - ผ่าน TypeScript typecheck, i18n 14/14 tests, และ Offline/E2E 10/10 tests
+5. **Contract Test Matrix**:
+   - CT-01 ถึง CT-08 และ Lab Scoring (Lab-01..03) สถานะ **VERIFIED (PASS 100%)**

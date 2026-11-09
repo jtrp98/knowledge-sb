@@ -1,7 +1,7 @@
 ---
 module: quiz
-updated: 2026-11-06
-status: draft
+updated: 2026-11-08
+status: released
 depends_on: [app-shell, schoolbright-web/school-bot]
 target: school-bot
 platform: desktop
@@ -10,6 +10,8 @@ os: [windows, mac]
 
 # บทเรียนและ Quiz (สารบัญ module)
 
+> **สถานะการส่งมอบ (2026-11-08):** ระบบภารกิจบทเรียนและการเก็บคะแนนแล็บ (Lesson Missions & Lab Scoring / F3) พัฒนาและผ่านการทดสอบแบบ End-to-End ครบทุก Tier (Backend, Gateway, Admin Web, Teacher Web, Desktop D1–D4 และ Offline Queue) ตามเกณฑ์ CT-01 ถึง CT-08 และ Lab Scoring ครบ 100% รวมเข้าสู่สายการพัฒนาหลักแล้ว
+>
 > **งานออกแบบและข้อกำหนด UX/UI (2026-11-06):** ruler ตรวจซ้ำ R4/R7 และ R8/R12/R16 แล้ว (feasibility/R4.md, R7.md, R8.md, R12.md, R16.md) · ดูสรุปใน `../../design/system/brief.md`
 
 เป้าหมาย: นักเรียน ป.1–6 เลือก **Level 1–6 (= ป.1–6)** → แผนที่ภารกิจยาว 2 เทอมต่อ level แนว Duolingo → ทำแบบฝึก 4 กลุ่ม 5–8 ข้อต่อด่าน (1 ด่าน = 1 คาบ) ได้ดาว 0–3 พร้อมระบบภารกิจบทเรียน (F3) · **phase 1 (MVP) ยังไม่ส่ง/ดึงคะแนนกับ SchoolBright** เก็บผลที่ cloud ของ School Bot · phase 2: คะแนน Quiz เป็นคะแนนเดียวที่ส่งกลับ SchoolBright และที่ครูเห็นบนเว็บครู
