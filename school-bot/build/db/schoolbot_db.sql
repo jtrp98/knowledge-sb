@@ -1,35 +1,103 @@
 -- =============================================================================
--- Migration: schoolbot_db.sql — ตาราง SchoolBot ทั้งหมด (32 ตาราง) ใน SchoolBot DB (Rev7 — PRIMARY KEY only)
--- Target Database: SchoolBot DB (host 10.0.0.128 port 9499, database SchoolBot — ชื่อ DB เป็นสมมติฐาน), schema: public
--- สถานะชุดส่งมอบ: รอคน review/รัน; ผู้ใช้ยืนยันเคยสร้างตารางตาม decisions-045 แต่ยังไม่ทราบ revision/hash/catalog
--- ใช้สร้างใหม่เมื่อยืนยันว่าไม่มีทั้ง 32 ตารางเท่านั้น; ฐานเดิมให้ตรวจ catalog ตาม review-008.md ห้ามรันไฟล์นี้ซ้ำ
--- การพบชื่อตารางเดิมทำให้ transaction ล้มทั้งหมด ไม่ข้ามด้วย IF NOT EXISTS และไม่ ALTER ข้อมูลเดิม
--- Baseline: decisions-026, decisions-027, decisions-028 · ที่มา: DBA (agy) review-005 (2026-10-22)
--- ตามคำสั่งผู้ใช้ 2026-10-26: คงเฉพาะ PRIMARY KEY 32 รายการ; ถอน UNIQUE 24, FOREIGN KEY 40 และ CHECK 80
--- คง450คอลัมน์และ identity; CreateBy/CreateDate/UpdateBy/UpdateDate เป็น NULL DEFAULT NULL ทุกตาราง (คำสั่งผู้ใช้ 2026-10-26)
--- ไม่ประกาศ standalone indexes ไม่สร้าง role และไม่กำหนดสิทธิ์ฐานข้อมูล
--- กฎไม่ซ้ำ/การอ้างอิง/validation เดิมที่ถอนออกไม่ถูกบังคับด้วย SQL; งานนี้ไม่เพิ่ม implementation ฝั่งแอป
--- ทั้งไฟล์รันใน transaction เดียว: ส่วนใดล้ม = rollback ทั้งหมด
--- CreateBy/UpdateBy = integer NULL: sEmp (พนักงาน/ครู) หรือ sId (นักเรียน) ของผู้ทำ, NULL = ระบบทำเอง (decisions-028)
+-- Baseline: schoolbot_db.sql — SchoolBot DB 46 ตาราง PK-only (tenant = OrgId) · Rev8 + ADR Rev 10 (§4.8)
+-- แทน baseline Rev7 (32 ตาราง, tenant = SchoolId) — ฉบับ Rev7 อยู่ในประวัติ git ของไฟล์นี้
+-- ที่มา: ยก PART B (DDL) ของ reset-schoolbotdb-rev8.sql มาทั้งชุดแบบคำต่อคำ (ใบงาน SL-P1-01b, 2026-11-19)
+--        ADR knowledge/school-bot/build/architecture/adr-bridge-tenant-001.md Rev 9 + Rev 10 (AD-15, AD-21, AD-28, AD-53, AD-57, data-model §4.1–4.8)
+-- แก้ DDL ต้องแก้ทั้งไฟล์นี้และ PART B ของ reset-schoolbotdb-rev8.sql ให้ตรงกันเสมอ
+--
+-- ใช้เมื่อ: สร้าง SchoolBot DB ใหม่บนฐานที่ "ไม่มีตาราง SchoolBot* เลย" (เช่น local/container ทดสอบ หรือ env ใหม่)
+--   ถ้ามีตาราง SchoolBot* อยู่แล้ว ให้ใช้ reset-schoolbotdb-rev8.sql (ผ่าน precheck + backup) แทน
+--   ไม่ใช้ IF NOT EXISTS: พบชื่อตารางเดิม = CREATE ล้มและ rollback ทั้ง transaction (ไม่ทับของเดิม)
+-- กติกา schema: PRIMARY KEY อย่างเดียว ไม่มี FOREIGN KEY / UNIQUE / CHECK และไม่มี index อื่น (AD-21, AD-28, AD-53)
+--   ไม่มี seed, ไม่สร้าง role, ไม่กำหนดสิทธิ์ฐานข้อมูล
+-- รัน: psql -v ON_ERROR_STOP=1 -f schoolbot_db.sql  แล้วดูผล VERIFY ท้ายไฟล์ ทุกแถวต้องเป็น ok
+-- rollback: schoolbot_db_rollback.sql (ได้เฉพาะเมื่อทั้ง 46 ตารางยังว่าง)
+-- สถานะ: ร่าง รอทดสอบบน PostgreSQL ว่าง (SL-P1-01c) · arch ไม่ได้รันไฟล์นี้
 -- =============================================================================
 
--- Change Log:
--- 2026-10-29 — ใบงาน094 DBA-002/004: คง physical Rev7; ให้ CREATE หยุดเมื่อพบตารางเดิมและแยกคำยืนยัน045จาก catalog
--- runbook: review-008.md; catalog: schoolbot_catalog_review.sql; rollback: schoolbot_db_rollback.sql
+\set ON_ERROR_STOP on
 
 BEGIN;
 
+-- #############################################################################
+-- PART B — Section 000: องค์กร (ใหม่ใน Rev8) — 3 ตาราง
+-- ADR §4.2 · AD-2, AD-7, AD-18..AD-23, AD-26 · ไม่มีตาราง role ของ TAdmin (AD-25)
+-- #############################################################################
+
+-- SchoolBotOrganization — แกน tenant ของทุกตาราง · ไม่มีการลบ (AD-18) จึงไม่มี "IsDelete"
+-- สถานะ: สร้างแล้ว IsSchoolBotEnabled=false; เปิดได้เมื่อมี license active (บังคับในโค้ด)
+-- license หมดอายุ/ถูก revoke: องค์กรยังเปิดค้าง ทุกคำสั่งได้ LICENSE_REQUIRED จนกว่าจะต่อ license (AD-22)
+-- ผูกโรงเรียน SB อื่นได้เฉพาะเมื่อยังไม่มีข้อมูลการเรียน — ตรวจด้วย query HasLearningData (ADR §4.2, AD-26, AD-29)
+-- นับแบบกว้าง: รวมแถวที่ IsDelete=true / ยกเลิกแล้ว (ไม่กรอง IsDelete/Status/Lifecycle)
+--   SELECT EXISTS (SELECT 1 FROM public."SchoolBotAttempt"                  WHERE "OrgId" = :org_id)
+--       OR EXISTS (SELECT 1 FROM public."SchoolBotLessonMissionAttempt"     WHERE "OrgId" = :org_id)
+--       OR EXISTS (SELECT 1 FROM public."SchoolBotLessonMissionAccessEvent" WHERE "OrgId" = :org_id)
+--       OR EXISTS (SELECT 1 FROM public."SchoolBotSubmission"               WHERE "OrgId" = :org_id)
+--       OR EXISTS (SELECT 1 FROM public."SchoolBotAssessment"               WHERE "OrgId" = :org_id)
+--       OR EXISTS (SELECT 1 FROM public."SchoolBotScorePreview"             WHERE "OrgId" = :org_id)
+--       OR EXISTS (SELECT 1 FROM public."SchoolBotRetakeGrant"              WHERE "OrgId" = :org_id)
+--       OR EXISTS (SELECT 1 FROM public."SchoolBotLearnerLevel"             WHERE "OrgId" = :org_id)
+--       OR EXISTS (SELECT 1 FROM public."SchoolBotProject"                  WHERE "OrgId" = :org_id)
+--       OR EXISTS (SELECT 1 FROM public."SchoolBotCourseRun"                WHERE "OrgId" = :org_id)
+--       OR EXISTS (SELECT 1 FROM public."SchoolBotAssignment"               WHERE "OrgId" = :org_id) AS "HasLearningData";
+CREATE TABLE public."SchoolBotOrganization" (
+    "OrgId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
+    "Name" varchar(200) NOT NULL,
+    "OrgType" varchar(16) NOT NULL,                       -- school | company | other
+    "SchoolBrightId" integer NULL,                         -- NCompany ของ SchoolBright; NULL = standalone
+    "DirectorySource" varchar(16) NOT NULL,                -- schoolbright | standalone
+    "IsSchoolBotEnabled" boolean NOT NULL DEFAULT false,
+    "DisabledReason" varchar(32) NULL,                     -- manual | unbound | (อื่นๆ ตามโค้ด)
+    "CreateBy" integer NULL DEFAULT NULL,
+    "CreateDate" timestamptz NULL DEFAULT NULL,
+    "UpdateBy" integer NULL DEFAULT NULL,
+    "UpdateDate" timestamptz NULL DEFAULT NULL,
+    CONSTRAINT "PK_SchoolBotOrganization" PRIMARY KEY ("OrgId")
+);
+
+-- SchoolBotOrgBindingHistory — audit การผูก/เลิกผูกโรงเรียน SB (append-only)
+CREATE TABLE public."SchoolBotOrgBindingHistory" (
+    "SchoolBotOrgBindingHistoryId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
+    "OrgId" integer NOT NULL,
+    "SchoolBrightId" integer NOT NULL,
+    "Action" varchar(16) NOT NULL,                         -- bind | unbind
+    "ActorAdminId" varchar(64) NOT NULL,
+    "Reason" varchar(1000) NULL,
+    "OccurredAt" timestamptz NOT NULL,
+    "IsDelete" boolean NOT NULL DEFAULT false,
+    "CreateBy" integer NULL DEFAULT NULL,
+    "CreateDate" timestamptz NULL DEFAULT NULL,
+    "UpdateBy" integer NULL DEFAULT NULL,
+    "UpdateDate" timestamptz NULL DEFAULT NULL,
+    CONSTRAINT "PK_SchoolBotOrgBindingHistory" PRIMARY KEY ("SchoolBotOrgBindingHistoryId")
+);
+
+-- SchoolBotOrgPolicy — กฎรายองค์กรเฟสแรก: โควตาบัญชีรวมทั้งองค์กร ใช้เฉพาะ standalone (AD-20)
+-- กฎ username/password ยังไม่ทำ (AD-14) จะเพิ่มคอลัมน์ด้วย migration ภายหลัง
+CREATE TABLE public."SchoolBotOrgPolicy" (
+    "SchoolBotOrgPolicyId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
+    "OrgId" integer NOT NULL,
+    "MaxAccounts" integer NOT NULL,                        -- บังคับกรอกตอนสร้างองค์กร standalone ไม่มีค่าเริ่มต้น ไม่ผูก license (AD-47)
+                                                           -- นับเฉพาะ SchoolBotUser ที่ Status=active และไม่ถูกลบ;
+                                                           -- ลดต่ำกว่าที่มีอยู่: บัญชีเดิมใช้ต่อได้ แต่สร้าง/เปิดเพิ่มไม่ได้ (AD-35)
+    "IsDelete" boolean NOT NULL DEFAULT false,
+    "CreateBy" integer NULL DEFAULT NULL,
+    "CreateDate" timestamptz NULL DEFAULT NULL,
+    "UpdateBy" integer NULL DEFAULT NULL,
+    "UpdateDate" timestamptz NULL DEFAULT NULL,
+    CONSTRAINT "PK_SchoolBotOrgPolicy" PRIMARY KEY ("SchoolBotOrgPolicyId")
+);
+
 
 -- #############################################################################
--- Section 001: Base, License, Release, Idempotency, Audit (5 tables)
--- References: DES-002, DES-007, data-model.md Rev4.1, data-contract-rules.md
+-- PART B — Section 001: Base, License, Release, Idempotency, Audit (5 ตาราง, จาก Rev7 Section 001)
+-- เปลี่ยน: "SchoolId" → "OrgId"
 -- #############################################################################
 
-
--- 2. Table: SchoolBotLicense (DES-002) — Mutable (If-Match on revoke/unbind)
+-- SchoolBotLicense — ผูกองค์กร (D8)
 CREATE TABLE public."SchoolBotLicense" (
     "SchoolBotLicenseId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
-    "SchoolName" varchar(200) NOT NULL,
+    "SchoolName" varchar(200) NOT NULL,                    -- ชื่อที่พิมพ์บน license (TODO-1 ปิด: คงไว้ ผู้ใช้ 2026-11-19)
     "KeyHash" varchar(64) NOT NULL,
     "KeyHint" varchar(32) NOT NULL,
     "ExpiresAt" timestamptz NOT NULL,
@@ -42,11 +110,10 @@ CREATE TABLE public."SchoolBotLicense" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NOT NULL,
+    "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotLicense" PRIMARY KEY ("SchoolBotLicenseId")
 );
 
--- 3. Table: SchoolBotLicenseBinding (DES-002) — Mutable (validate/detach)
 CREATE TABLE public."SchoolBotLicenseBinding" (
     "SchoolBotLicenseBindingId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "LicenseId" integer NOT NULL,
@@ -62,12 +129,11 @@ CREATE TABLE public."SchoolBotLicenseBinding" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NOT NULL,
+    "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotLicenseBinding" PRIMARY KEY ("SchoolBotLicenseBindingId")
 );
 
-
--- 4. Table: SchoolBotRelease (DES-007) — Mutable (publish/withdraw with If-Match)
+-- SchoolBotRelease — ระดับระบบ "OrgId" NULL
 CREATE TABLE public."SchoolBotRelease" (
     "SchoolBotReleaseId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "VersionText" varchar(32) NOT NULL,
@@ -83,12 +149,11 @@ CREATE TABLE public."SchoolBotRelease" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NULL,
+    "OrgId" integer NULL,
     CONSTRAINT "PK_SchoolBotRelease" PRIMARY KEY ("SchoolBotReleaseId")
 );
 
-
--- 5. Table: SchoolBotIdempotency (data-model.md)
+-- SchoolBotIdempotency — tuple (OrgId, Principal, Operation, RequestKey); OrgId NULL = ส่วนกลาง (ADR §4.5)
 CREATE TABLE public."SchoolBotIdempotency" (
     "SchoolBotIdempotencyId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "Principal" varchar(512) NOT NULL,
@@ -107,12 +172,10 @@ CREATE TABLE public."SchoolBotIdempotency" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NULL,
+    "OrgId" integer NULL,
     CONSTRAINT "PK_SchoolBotIdempotency" PRIMARY KEY ("SchoolBotIdempotencyId")
 );
 
-
--- 6. Table: SchoolBotAuditEvent (data-model.md)
 CREATE TABLE public."SchoolBotAuditEvent" (
     "SchoolBotAuditEventId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "Actor" varchar(512) NOT NULL,
@@ -126,58 +189,44 @@ CREATE TABLE public."SchoolBotAuditEvent" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NULL,
+    "OrgId" integer NULL,
     CONSTRAINT "PK_SchoolBotAuditEvent" PRIMARY KEY ("SchoolBotAuditEventId")
 );
 
 
 -- #############################################################################
--- Section 002: Identity, Session, StaffRole, Projects (4 tables)
--- Note: SchoolBotTeacherGrant removed (conditional fallback not approved in decisions-026)
--- References: DES-003, DES-004, DES-012
+-- PART B — Section 002: Session, Projects (3 ตาราง, จาก Rev7 Section 002) — ตัด SchoolBotStaffRole
 -- #############################################################################
 
--- 1. Table: SchoolBotSession (DES-004, DES-012) — Mutable (PUT /v2/auth/session with If-Match)
+-- SchoolBotSession — session/refresh token ของ School Bot ทุกโหมด (ADR Rev 10 AD-54/AD-56, §3.9, data-model §4.8)
+--   SB-linked/TAdmin ได้ session จาก exchange (ไม่เก็บ token ของ SchoolBright — เก็บเฉพาะ SHA-256 ใน "SourceTokenHash" เพื่อกันแลกซ้ำ)
+--   กติกาไม่ซ้ำของ "TokenHash"/"SourceTokenHash" บังคับในโค้ดใต้ advisory lock (AD-28) ไม่มี UNIQUE/index (AD-53, R-18)
 CREATE TABLE public."SchoolBotSession" (
     "SchoolBotSessionId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
-    "Channel" varchar(16) NOT NULL DEFAULT 'desktop',
+    "Channel" varchar(16) NOT NULL,                        -- web | desktop | admin (ไม่มีค่าเริ่มต้น — Rev 10 บังคับใส่)
+    "IdentityProvider" varchar(16) NOT NULL,               -- standalone | schoolbright | tadmin (= claim "src", TODO-2 ปิด)
     "AccountId" integer NULL,
     "TokenHash" varchar(64) NOT NULL,
-    "ProfileKind" varchar(16) NULL,
-    "ProfileId" integer NULL,
+    "FamilyKey" uuid NULL,                                 -- กลุ่ม refresh token สำหรับตรวจ reuse (TODO-2 ปิด: คง)
+    "RotatedAt" timestamptz NULL,                          -- (TODO-2 ปิด: คง)
+    "ProfileKind" varchar(16) NULL,                        -- student | staff | tadmin (= claim "kind")
+    "ProfileId" integer NULL,                              -- ref ของ subject: TUser.SId / TEmployee.SEmp (SB-linked), SchoolBotUserId (standalone)
     "LegacyAdminId" varchar(64) NULL,
-    "DeviceJkt" varchar(64) NULL,
-    "SourceTokenExpiresAt" timestamptz NULL,
+    "DeviceJkt" varchar(64) NULL,                          -- desktop: hash ของ deviceId (claim "dev")
+    "SourceTokenHash" varchar(64) NULL,                    -- Rev 10: SHA-256 (hex) ของ token SchoolBright ที่ใช้ exchange — ไม่เก็บตัว token
     "ExpiresAt" timestamptz NOT NULL,
+    "AbsoluteExpiresAt" timestamptz NOT NULL,              -- Rev 10: อายุสูงสุดของ session family (SB-linked/TAdmin = exchange + 12 ชม., OQ-R10-5)
     "RevokedAt" timestamptz NULL,
+    "RevokeReason" varchar(32) NULL,                       -- Rev 10: logout | reuse | password_reset | org_disabled | account_inactive | admin
     "IsDelete" boolean NOT NULL DEFAULT false,
     "CreateBy" integer NULL DEFAULT NULL,
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NOT NULL,
+    "OrgId" integer NULL,                                  -- NULL เฉพาะ session ของ TAdmin (ไม่สังกัดองค์กร)
     CONSTRAINT "PK_SchoolBotSession" PRIMARY KEY ("SchoolBotSessionId")
 );
 
--- 2. Table: SchoolBotStaffRole (DES-012) — Mutable (DELETE /v2/admin/staff-roles/{id} with If-Match)
-CREATE TABLE public."SchoolBotStaffRole" (
-    "SchoolBotStaffRoleId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
-    "EmployeeId" integer NOT NULL,
-    "Role" varchar(32) NOT NULL,
-    "ValidFrom" timestamptz NOT NULL,
-    "ValidUntil" timestamptz NULL,
-    "Reason" varchar(1000) NOT NULL,
-    "IsDelete" boolean NOT NULL DEFAULT false,
-    "CreateBy" integer NULL DEFAULT NULL,
-    "CreateDate" timestamptz NULL DEFAULT NULL,
-    "UpdateBy" integer NULL DEFAULT NULL,
-    "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NOT NULL,
-    CONSTRAINT "PK_SchoolBotStaffRole" PRIMARY KEY ("SchoolBotStaffRoleId")
-);
-
-
--- 3. Table: SchoolBotProject (DES-003) — Mutable (save/rename/delete with If-Match)
 CREATE TABLE public."SchoolBotProject" (
     "SchoolBotProjectId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "OwnerKind" varchar(16) NOT NULL,
@@ -190,11 +239,10 @@ CREATE TABLE public."SchoolBotProject" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NOT NULL,
+    "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotProject" PRIMARY KEY ("SchoolBotProjectId")
 );
 
--- 4. Table: SchoolBotProjectRevision (DES-003) — Immutable snapshot
 CREATE TABLE public."SchoolBotProjectRevision" (
     "SchoolBotProjectRevisionId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "ProjectId" integer NOT NULL,
@@ -206,21 +254,23 @@ CREATE TABLE public."SchoolBotProjectRevision" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NOT NULL,
+    "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotProjectRevision" PRIMARY KEY ("SchoolBotProjectRevisionId")
 );
 
 
 -- #############################################################################
--- Section 003: Global Learning Content & Question Bank (8 tables, SchoolId IS NULL)
--- References: DES-005 Rev4, DES-010, DES-011
+-- PART B — Section 003: เนื้อหากลางและคลังข้อสอบ (8 ตาราง, จาก Rev7 Section 003) — "OrgId" NULL = กลาง
+-- SchoolBotLesson เพิ่ม "ImportSource" jsonb จาก INF/Migrations/002_lesson_import_source.sql (รวมเข้า baseline)
 -- #############################################################################
 
--- 1. Table: SchoolBotLevel (DES-005, DES-011; Global only) — Mutable (If-Match when adding policy)
+-- SchoolBotLevel — Level = ชั้นปี (D5) · "MasterCode" ใหม่ใน Rev8 = รหัสกลางระดับชั้นของ SchoolBright (TSubLevel.MasterCode)
+-- ใช้ map ระดับชั้นของโรงเรียน SB → Level โดยตรง ไม่ต้องมีตาราง mapping (AD-34); NULL = Level ที่ไม่ผูกระดับชั้น SB · TODO-11
 CREATE TABLE public."SchoolBotLevel" (
     "SchoolBotLevelId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "LevelKey" uuid NOT NULL,
     "Code" varchar(64) NOT NULL,
+    "MasterCode" varchar(20) NULL,                         -- ความยาวเท่า TSubLevel.MasterCode (HasMaxLength(20)); ไม่ซ้ำต่อ Level ที่ใช้งาน (บังคับในโค้ด)
     "Ordinal" integer NOT NULL,
     "Title" jsonb NOT NULL,
     "IsDelete" boolean NOT NULL DEFAULT false,
@@ -228,11 +278,10 @@ CREATE TABLE public."SchoolBotLevel" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NULL,
+    "OrgId" integer NULL,
     CONSTRAINT "PK_SchoolBotLevel" PRIMARY KEY ("SchoolBotLevelId")
 );
 
--- 2. Table: SchoolBotLevelPromotionPolicy (DES-011; Global only) — Immutable revision
 CREATE TABLE public."SchoolBotLevelPromotionPolicy" (
     "SchoolBotLevelPromotionPolicyId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "LevelId" integer NOT NULL,
@@ -244,11 +293,10 @@ CREATE TABLE public."SchoolBotLevelPromotionPolicy" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NULL,
+    "OrgId" integer NULL,
     CONSTRAINT "PK_SchoolBotLevelPromotionPolicy" PRIMARY KEY ("SchoolBotLevelPromotionPolicyId")
 );
 
--- 3. Table: SchoolBotCurriculum (DES-005 Rev4; Global only) — Mutable while draft (PUT content / POST publish with If-Match)
 CREATE TABLE public."SchoolBotCurriculum" (
     "SchoolBotCurriculumId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "CurriculumKey" uuid NOT NULL,
@@ -265,11 +313,10 @@ CREATE TABLE public."SchoolBotCurriculum" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NULL,
+    "OrgId" integer NULL,
     CONSTRAINT "PK_SchoolBotCurriculum" PRIMARY KEY ("SchoolBotCurriculumId")
 );
 
--- 4. Table: SchoolBotLesson (DES-005 Rev4; Global only) — Replaced via parent Curriculum revision
 CREATE TABLE public."SchoolBotLesson" (
     "SchoolBotLessonId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "CurriculumId" integer NOT NULL,
@@ -278,16 +325,16 @@ CREATE TABLE public."SchoolBotLesson" (
     "Title" jsonb NOT NULL,
     "Objective" jsonb NOT NULL,
     "Instructions" jsonb NOT NULL,
+    "ImportSource" jsonb NULL,
     "IsDelete" boolean NOT NULL DEFAULT false,
     "CreateBy" integer NULL DEFAULT NULL,
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NULL,
+    "OrgId" integer NULL,
     CONSTRAINT "PK_SchoolBotLesson" PRIMARY KEY ("SchoolBotLessonId")
 );
 
--- 5. Table: SchoolBotMission (DES-005 Rev4; Global only) — Replaced via parent Curriculum revision
 CREATE TABLE public."SchoolBotMission" (
     "SchoolBotMissionId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "LessonId" integer NOT NULL,
@@ -301,11 +348,10 @@ CREATE TABLE public."SchoolBotMission" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NULL,
+    "OrgId" integer NULL,
     CONSTRAINT "PK_SchoolBotMission" PRIMARY KEY ("SchoolBotMissionId")
 );
 
--- 6. Table: SchoolBotCriteria (DES-005 Rev4; Global only) — Immutable per revision
 CREATE TABLE public."SchoolBotCriteria" (
     "SchoolBotCriteriaId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "MissionId" integer NOT NULL,
@@ -319,11 +365,10 @@ CREATE TABLE public."SchoolBotCriteria" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NULL,
+    "OrgId" integer NULL,
     CONSTRAINT "PK_SchoolBotCriteria" PRIMARY KEY ("SchoolBotCriteriaId")
 );
 
--- 7. Table: SchoolBotActivity (DES-005 Rev4 / DES-010; Global only) — Replaced via parent Curriculum revision
 CREATE TABLE public."SchoolBotActivity" (
     "SchoolBotActivityId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "LessonId" integer NOT NULL,
@@ -339,11 +384,10 @@ CREATE TABLE public."SchoolBotActivity" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NULL,
+    "OrgId" integer NULL,
     CONSTRAINT "PK_SchoolBotActivity" PRIMARY KEY ("SchoolBotActivityId")
 );
 
--- 8. Table: SchoolBotQuestionBank (DES-010; Global only) — Mutable while draft (POST publish with If-Match)
 CREATE TABLE public."SchoolBotQuestionBank" (
     "SchoolBotQuestionBankId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "BankKey" uuid NOT NULL,
@@ -358,17 +402,16 @@ CREATE TABLE public."SchoolBotQuestionBank" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NULL,
+    "OrgId" integer NULL,
     CONSTRAINT "PK_SchoolBotQuestionBank" PRIMARY KEY ("SchoolBotQuestionBankId")
 );
 
 
 -- #############################################################################
--- Section 004: CourseRun, Policy, Attempt, Submission, Grading (8 tables, SchoolId > 0)
--- References: DES-005 Rev4, DES-008, DES-010, DES-011
+-- PART B — Section 004: CourseRun, Policy, Attempt, Submission, Grading (8 ตาราง, จาก Rev7 Section 004) — "OrgId" NOT NULL
+-- CourseRun ของ standalone: "PlanCourseIds" = '{}' เสมอ (ไม่ผูกวิชา AD-12); "ClassroomId" = SchoolBotGroupId; "NYear"/"NTerm" = SchoolBotTerm
 -- #############################################################################
 
--- 1. Table: SchoolBotCourseRun (DES-008, DES-010, DES-011) — Mutable (If-Match on policy update/lifecycle)
 CREATE TABLE public."SchoolBotCourseRun" (
     "SchoolBotCourseRunId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "CurriculumId" integer NOT NULL,
@@ -385,12 +428,10 @@ CREATE TABLE public."SchoolBotCourseRun" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NOT NULL,
+    "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotCourseRun" PRIMARY KEY ("SchoolBotCourseRunId")
 );
 
-
--- 2. Table: SchoolBotScoringPolicy (DES-010) — Immutable revision (CurriculumId removed as redundant with CourseRun.CurriculumId)
 CREATE TABLE public."SchoolBotScoringPolicy" (
     "SchoolBotScoringPolicyId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "CourseRunId" integer NOT NULL,
@@ -401,12 +442,10 @@ CREATE TABLE public."SchoolBotScoringPolicy" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NOT NULL,
+    "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotScoringPolicy" PRIMARY KEY ("SchoolBotScoringPolicyId")
 );
 
-
--- 3. Table: SchoolBotCourseRunActivity (DES-010) — Mutable (PUT override/window with If-Match)
 CREATE TABLE public."SchoolBotCourseRunActivity" (
     "SchoolBotCourseRunActivityId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "CourseRunId" integer NOT NULL,
@@ -419,11 +458,10 @@ CREATE TABLE public."SchoolBotCourseRunActivity" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NOT NULL,
+    "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotCourseRunActivity" PRIMARY KEY ("SchoolBotCourseRunActivityId")
 );
 
--- 4. Table: SchoolBotSubmission (DES-005 Rev4) — Mutable (POST /submissions/{id}/assessments with If-Match)
 CREATE TABLE public."SchoolBotSubmission" (
     "SchoolBotSubmissionId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "LearnerId" integer NOT NULL,
@@ -439,11 +477,10 @@ CREATE TABLE public."SchoolBotSubmission" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NOT NULL,
+    "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotSubmission" PRIMARY KEY ("SchoolBotSubmissionId")
 );
 
--- 5. Table: SchoolBotGradingJob (DES-005) — Mutable (worker lease & state transition)
 CREATE TABLE public."SchoolBotGradingJob" (
     "SchoolBotGradingJobId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "SubmissionId" integer NOT NULL,
@@ -458,11 +495,10 @@ CREATE TABLE public."SchoolBotGradingJob" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NOT NULL,
+    "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotGradingJob" PRIMARY KEY ("SchoolBotGradingJobId")
 );
 
--- 6. Table: SchoolBotAssessment (DES-005 Rev4) — Immutable append-only
 CREATE TABLE public."SchoolBotAssessment" (
     "SchoolBotAssessmentId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "SubmissionId" integer NOT NULL,
@@ -481,12 +517,10 @@ CREATE TABLE public."SchoolBotAssessment" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NOT NULL,
+    "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotAssessment" PRIMARY KEY ("SchoolBotAssessmentId")
 );
 
-
--- 7. Table: SchoolBotAttempt (DES-010) — Mutable while started (PUT answers / POST submit with If-Match)
 CREATE TABLE public."SchoolBotAttempt" (
     "SchoolBotAttemptId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "CourseRunId" integer NOT NULL,
@@ -506,11 +540,10 @@ CREATE TABLE public."SchoolBotAttempt" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NOT NULL,
+    "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotAttempt" PRIMARY KEY ("SchoolBotAttemptId")
 );
 
--- 8. Table: SchoolBotRetakeGrant (DES-010) — Consumed under learner attempt lock
 CREATE TABLE public."SchoolBotRetakeGrant" (
     "SchoolBotRetakeGrantId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "CourseRunId" integer NOT NULL,
@@ -523,17 +556,17 @@ CREATE TABLE public."SchoolBotRetakeGrant" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NOT NULL,
+    "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotRetakeGrant" PRIMARY KEY ("SchoolBotRetakeGrantId")
 );
 
 
 -- #############################################################################
--- Section 005: GradeSlot, ScoreMapping, ScorePreview, Export, Outbox (6 tables, SchoolId > 0)
--- References: DES-008 Rev2, DES-009 Rev2
+-- PART B — Section 005: GradeSlot, ScoreMapping, ScorePreview, Export, Outbox (6 ตาราง, จาก Rev7 Section 005)
+-- GradeSlot/ScoreMapping/ScoreExport/ScoreOutbox = ส่งเกรดเข้า SchoolBright → ใช้เฉพาะองค์กรที่ผูก SB (AD-12)
+-- ScorePreview/Item ใช้ทั้ง 2 โหมด
 -- #############################################################################
 
--- 1. Table: SchoolBotGradeSlot (DES-008) — Mutable (retire/ownership lifecycle)
 CREATE TABLE public."SchoolBotGradeSlot" (
     "SchoolBotGradeSlotId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "CourseRunId" integer NOT NULL,
@@ -551,12 +584,10 @@ CREATE TABLE public."SchoolBotGradeSlot" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NOT NULL,
+    "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotGradeSlot" PRIMARY KEY ("SchoolBotGradeSlotId")
 );
 
-
--- 2. Table: SchoolBotScoreMapping (DES-008) — Mutable (PUT / POST retire with If-Match)
 CREATE TABLE public."SchoolBotScoreMapping" (
     "SchoolBotScoreMappingId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "CourseRunId" integer NOT NULL,
@@ -568,12 +599,10 @@ CREATE TABLE public."SchoolBotScoreMapping" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NOT NULL,
+    "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotScoreMapping" PRIMARY KEY ("SchoolBotScoreMappingId")
 );
 
-
--- 3. Table: SchoolBotScorePreview (DES-009) — Mutable state (POST confirm / POST resolve with If-Match)
 CREATE TABLE public."SchoolBotScorePreview" (
     "SchoolBotScorePreviewId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "CourseRunId" integer NOT NULL,
@@ -588,11 +617,10 @@ CREATE TABLE public."SchoolBotScorePreview" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NOT NULL,
+    "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotScorePreview" PRIMARY KEY ("SchoolBotScorePreviewId")
 );
 
--- 4. Table: SchoolBotScorePreviewItem (DES-009) — Immutable snapshot per preview
 CREATE TABLE public."SchoolBotScorePreviewItem" (
     "SchoolBotScorePreviewItemId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "ScorePreviewId" integer NOT NULL,
@@ -605,11 +633,10 @@ CREATE TABLE public."SchoolBotScorePreviewItem" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NOT NULL,
+    "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotScorePreviewItem" PRIMARY KEY ("SchoolBotScorePreviewItemId")
 );
 
--- 5. Table: SchoolBotScoreExport (DES-009) — Mutable state (worker progression)
 CREATE TABLE public."SchoolBotScoreExport" (
     "SchoolBotScoreExportId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "ScorePreviewId" integer NOT NULL,
@@ -621,11 +648,10 @@ CREATE TABLE public."SchoolBotScoreExport" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NOT NULL,
+    "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotScoreExport" PRIMARY KEY ("SchoolBotScoreExportId")
 );
 
--- 6. Table: SchoolBotScoreOutbox (DES-009) — Mutable (worker lease & receipt reconciliation; ScorePreviewId removed as redundant)
 CREATE TABLE public."SchoolBotScoreOutbox" (
     "SchoolBotScoreOutboxId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "ScoreExportId" integer NOT NULL,
@@ -645,17 +671,15 @@ CREATE TABLE public."SchoolBotScoreOutbox" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NOT NULL,
+    "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotScoreOutbox" PRIMARY KEY ("SchoolBotScoreOutboxId")
 );
 
 
 -- #############################################################################
--- Section 006: Level Proposal (1 table, SchoolId > 0)
--- References: DES-011 Rev2, DES-012
+-- PART B — Section 006: Level Proposal (1 ตาราง, จาก Rev7 Section 006)
 -- #############################################################################
 
--- 1. Table: SchoolBotLevelProposal (DES-011 Rev2) — Mutable (POST confirm / POST decline with If-Match)
 CREATE TABLE public."SchoolBotLevelProposal" (
     "SchoolBotLevelProposalId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "CourseRunId" integer NOT NULL,
@@ -672,9 +696,394 @@ CREATE TABLE public."SchoolBotLevelProposal" (
     "CreateDate" timestamptz NULL DEFAULT NULL,
     "UpdateBy" integer NULL DEFAULT NULL,
     "UpdateDate" timestamptz NULL DEFAULT NULL,
-    "SchoolId" integer NOT NULL,
+    "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotLevelProposal" PRIMARY KEY ("SchoolBotLevelProposalId")
 );
 
 
+-- #############################################################################
+-- PART B — Section 007: Lesson Missions (2 ตาราง — มีในโค้ด ไม่มีใน Rev7)
+-- รูปตาม SchoolBotDbContext.cs:221-244 และ entity SchoolBotLessonMissionAccessEvent.cs / SchoolBotLessonMissionAttempt.cs
+-- ไม่มีคอลัมน์ audit ตามโค้ดปัจจุบัน · "ClassroomId" = TTermSubLevel2 (SB) หรือ SchoolBotGroupId (standalone)
+-- #############################################################################
+
+CREATE TABLE public."SchoolBotLessonMissionAccessEvent" (
+    "SchoolBotLessonMissionAccessEventId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
+    "OrgId" integer NOT NULL,
+    "Origin" varchar(16) NOT NULL,
+    "EventKey" uuid NOT NULL,
+    "ClassroomId" integer NOT NULL,
+    "LevelNo" smallint NOT NULL,
+    "TermNo" smallint NOT NULL,
+    "StageKey" uuid NULL,
+    "IsOpen" boolean NOT NULL,
+    "OccurredAt" timestamptz NOT NULL,
+    "Actor" varchar(512) NOT NULL,
+    "RequestHash" varchar(64) NOT NULL,
+    "ReopenedByAttemptKey" uuid NULL,
+    CONSTRAINT "PK_SchoolBotLessonMissionAccessEvent" PRIMARY KEY ("SchoolBotLessonMissionAccessEventId")
+);
+
+CREATE TABLE public."SchoolBotLessonMissionAttempt" (
+    "SchoolBotLessonMissionAttemptId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
+    "OrgId" integer NOT NULL,
+    "AttemptKey" uuid NOT NULL,
+    "LearnerId" integer NOT NULL,
+    "ClassroomId" integer NOT NULL,
+    "ActivityId" integer NOT NULL,
+    "StartStatus" varchar(16) NOT NULL,
+    "ProgressState" varchar(16) NOT NULL,
+    "StartReceivedAt" timestamptz NOT NULL,
+    "StartedAtLowerBound" timestamptz NULL,
+    "StartedAtUpperBound" timestamptz NULL,
+    "StartEvidence" jsonb NULL,
+    "StartRequestHash" varchar(64) NOT NULL,
+    "FinishReceivedAt" timestamptz NULL,
+    "FinishRequestHash" varchar(64) NULL,
+    "CompletionEvidence" jsonb NULL,
+    "SubmissionId" integer NULL,
+    "EarnedScore" numeric(18,6) NULL,
+    "MaxScore" numeric(18,6) NULL,
+    "Stars" smallint NULL,
+    CONSTRAINT "PK_SchoolBotLessonMissionAttempt" PRIMARY KEY ("SchoolBotLessonMissionAttemptId")
+);
+
+
+-- #############################################################################
+-- PART B — Section 008: ผู้ใช้ standalone (3 ตาราง, ใหม่ใน Rev8) — ADR §4.1, AD-3, AD-5, AD-9, AD-27
+-- ใช้เฉพาะองค์กร DirectorySource=standalone; กฎไม่ซ้ำบังคับในโค้ด (AD-28):
+--   สร้าง/แก้ username และ StudentCode ทำใน transaction ที่ถือ pg_advisory_xact_lock ของคีย์ (OrgId, lower(Username))
+--   หรือ SELECT ... FOR UPDATE แถว SchoolBotOrganization ก่อนตรวจซ้ำแล้วค่อย INSERT (ADR §4.1)
+-- #############################################################################
+
+-- SchoolBotUser — ข้อมูลส่วนตัวนักเรียนตาม D2/AD-9 เท่านั้น (เลขที่อยู่ที่ SchoolBotGroupMember)
+CREATE TABLE public."SchoolBotUser" (
+    "SchoolBotUserId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
+    "OrgId" integer NOT NULL,
+    "Kind" varchar(16) NOT NULL,                           -- student | staff (สิทธิ์จริงอยู่ที่ SchoolBotUserRole)
+    "StudentCode" varchar(64) NULL,                        -- เฉพาะ student; ไม่ซ้ำต่อองค์กร (บังคับในโค้ด, OQ-31)
+    "FirstName" varchar(200) NOT NULL,
+    "LastName" varchar(200) NOT NULL,
+    "Status" varchar(16) NOT NULL,                         -- active | disabled
+    "IsDelete" boolean NOT NULL DEFAULT false,
+    "CreateBy" integer NULL DEFAULT NULL,
+    "CreateDate" timestamptz NULL DEFAULT NULL,
+    "UpdateBy" integer NULL DEFAULT NULL,
+    "UpdateDate" timestamptz NULL DEFAULT NULL,
+    CONSTRAINT "PK_SchoolBotUser" PRIMARY KEY ("SchoolBotUserId")
+);
+
+-- SchoolBotUserCredential — แยกจาก SchoolBotUser เพื่อให้ query รายชื่อไม่แตะ hash
+-- รหัสผ่านขั้นต่ำ 6 ตัว + ล็อกเมื่อผิดหลายครั้ง (AD-32) · "PasswordHash" เก็บรูป PHC เช่น $pbkdf2-sha256$i=600000$<salt>$<hash>
+-- "HashAlgo" = 'pbkdf2-sha256-v1' (เปลี่ยน algorithm ได้ภายหลังโดย rehash ตอน login สำเร็จ)
+CREATE TABLE public."SchoolBotUserCredential" (
+    "SchoolBotUserCredentialId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
+    "OrgId" integer NOT NULL,
+    "UserId" integer NOT NULL,                             -- 1:1 กับ SchoolBotUser (บังคับในโค้ด)
+    "Username" varchar(64) NOT NULL,                       -- ไม่ซ้ำต่อองค์กร (AD-5, บังคับในโค้ดด้วย lock — AD-28)
+    "PasswordHash" varchar(512) NOT NULL,
+    "HashAlgo" varchar(32) NOT NULL,
+    "PasswordChangedAt" timestamptz NOT NULL,
+    "MustChangePassword" boolean NOT NULL DEFAULT false,   -- OQ-28
+    "FailedCount" integer NOT NULL DEFAULT 0,
+    "LockedUntil" timestamptz NULL,
+    "IsDelete" boolean NOT NULL DEFAULT false,
+    "CreateBy" integer NULL DEFAULT NULL,
+    "CreateDate" timestamptz NULL DEFAULT NULL,
+    "UpdateBy" integer NULL DEFAULT NULL,
+    "UpdateDate" timestamptz NULL DEFAULT NULL,
+    CONSTRAINT "PK_SchoolBotUserCredential" PRIMARY KEY ("SchoolBotUserCredentialId")
+);
+
+-- SchoolBotUserRole — สิทธิ์รายบัญชี = role ที่กำหนดให้บัญชี แต่ละ role มีสิทธิ์คงที่ในโค้ด ไม่มีเปิด/ปิดรายฟีเจอร์ (AD-27)
+-- บุคลากร (Kind=staff) มีได้หลาย role: teacher และ/หรือ org_admin; นักเรียน (Kind=student) มีได้แค่ student (AD-30, บังคับในโค้ด)
+CREATE TABLE public."SchoolBotUserRole" (
+    "SchoolBotUserRoleId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
+    "OrgId" integer NOT NULL,
+    "UserId" integer NOT NULL,
+    "Role" varchar(16) NOT NULL,                           -- org_admin | teacher | student
+    "GrantedBy" varchar(512) NOT NULL,
+    "IsDelete" boolean NOT NULL DEFAULT false,
+    "CreateBy" integer NULL DEFAULT NULL,
+    "CreateDate" timestamptz NULL DEFAULT NULL,
+    "UpdateBy" integer NULL DEFAULT NULL,
+    "UpdateDate" timestamptz NULL DEFAULT NULL,
+    CONSTRAINT "PK_SchoolBotUserRole" PRIMARY KEY ("SchoolBotUserRoleId")
+);
+
+
+-- #############################################################################
+-- PART B — Section 009: เทอมและกลุ่มของ standalone (4 ตาราง, ใหม่ใน Rev8) — ADR §4.3, AD-6
+-- #############################################################################
+
+CREATE TABLE public."SchoolBotTerm" (
+    "SchoolBotTermId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
+    "OrgId" integer NOT NULL,
+    "AcademicYear" integer NOT NULL,                       -- ปี พ.ศ. เช่น 2569 (เทียบ TYear.NumberYear) → CourseRun."NYear" ของ standalone
+    "TermCode" varchar(64) NOT NULL,                       -- '1' (พ.ค.–ต.ค.) | '2' (พ.ย.–มี.ค.) (เทียบ TTerm.NumberTerm) → CourseRun."NTerm" · AD-33
+    "Name" varchar(200) NOT NULL,
+    "StartsOn" timestamptz NOT NULL,
+    "EndsOn" timestamptz NOT NULL,
+    "IsCurrent" boolean NOT NULL DEFAULT false,            -- current ได้หนึ่งเดียวต่อองค์กร (บังคับในโค้ด)
+    "IsDelete" boolean NOT NULL DEFAULT false,
+    "CreateBy" integer NULL DEFAULT NULL,
+    "CreateDate" timestamptz NULL DEFAULT NULL,
+    "UpdateBy" integer NULL DEFAULT NULL,
+    "UpdateDate" timestamptz NULL DEFAULT NULL,
+    CONSTRAINT "PK_SchoolBotTerm" PRIMARY KEY ("SchoolBotTermId")
+);
+
+CREATE TABLE public."SchoolBotGroup" (
+    "SchoolBotGroupId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
+    "OrgId" integer NOT NULL,
+    "TermId" integer NOT NULL,
+    "Name" varchar(200) NOT NULL,
+    "LevelId" integer NULL,
+    "Kind" varchar(16) NOT NULL,                           -- classroom | custom
+    "IsActive" boolean NOT NULL DEFAULT true,
+    "IsDelete" boolean NOT NULL DEFAULT false,
+    "CreateBy" integer NULL DEFAULT NULL,
+    "CreateDate" timestamptz NULL DEFAULT NULL,
+    "UpdateBy" integer NULL DEFAULT NULL,
+    "UpdateDate" timestamptz NULL DEFAULT NULL,
+    CONSTRAINT "PK_SchoolBotGroup" PRIMARY KEY ("SchoolBotGroupId")
+);
+
+CREATE TABLE public."SchoolBotGroupMember" (
+    "SchoolBotGroupMemberId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
+    "OrgId" integer NOT NULL,
+    "GroupId" integer NOT NULL,
+    "UserId" integer NOT NULL,
+    "NumberInClass" integer NULL,                          -- เลขที่ (AD-9)
+    "JoinedAt" timestamptz NOT NULL,
+    "LeftAt" timestamptz NULL,
+    "IsDelete" boolean NOT NULL DEFAULT false,
+    "CreateBy" integer NULL DEFAULT NULL,
+    "CreateDate" timestamptz NULL DEFAULT NULL,
+    "UpdateBy" integer NULL DEFAULT NULL,
+    "UpdateDate" timestamptz NULL DEFAULT NULL,
+    CONSTRAINT "PK_SchoolBotGroupMember" PRIMARY KEY ("SchoolBotGroupMemberId")
+);
+
+CREATE TABLE public."SchoolBotGroupTeacher" (
+    "SchoolBotGroupTeacherId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
+    "OrgId" integer NOT NULL,
+    "GroupId" integer NOT NULL,
+    "UserId" integer NOT NULL,
+    "Role" varchar(16) NOT NULL,                           -- homeroom | teacher
+    "IsDelete" boolean NOT NULL DEFAULT false,
+    "CreateBy" integer NULL DEFAULT NULL,
+    "CreateDate" timestamptz NULL DEFAULT NULL,
+    "UpdateBy" integer NULL DEFAULT NULL,
+    "UpdateDate" timestamptz NULL DEFAULT NULL,
+    CONSTRAINT "PK_SchoolBotGroupTeacher" PRIMARY KEY ("SchoolBotGroupTeacherId")
+);
+
+
+-- #############################################################################
+-- PART B — Section 010: Level ของนักเรียนและการมอบหมาย (2 ตาราง, ใหม่ใน Rev8) — ADR §4.3, D5, F4, F5
+-- ใช้ทั้ง 2 โหมด
+-- #############################################################################
+
+CREATE TABLE public."SchoolBotLearnerLevel" (
+    "SchoolBotLearnerLevelId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
+    "OrgId" integer NOT NULL,
+    "LearnerId" integer NOT NULL,                          -- TUser.SId (SB) หรือ SchoolBotUserId (standalone)
+    "TermKey" varchar(80) NOT NULL,                        -- "{NYear}-{NTerm}" ให้ใช้ได้ทั้ง 2 โหมด
+    "LevelId" integer NOT NULL,
+    "Source" varchar(16) NOT NULL,                         -- provider | manual — ครูแก้ด้วยมือได้ทั้ง 2 โหมด; manual ชนะ provider (AD-31)
+                                                           -- manual มีผลเฉพาะ "TermKey" นั้น เทอม/ปีใหม่กลับไปใช้ค่าจากระดับชั้น (AD-38)
+    "SetBy" varchar(512) NULL,
+    "IsDelete" boolean NOT NULL DEFAULT false,
+    "CreateBy" integer NULL DEFAULT NULL,
+    "CreateDate" timestamptz NULL DEFAULT NULL,
+    "UpdateBy" integer NULL DEFAULT NULL,
+    "UpdateDate" timestamptz NULL DEFAULT NULL,
+    CONSTRAINT "PK_SchoolBotLearnerLevel" PRIMARY KEY ("SchoolBotLearnerLevelId")
+);
+
+-- SchoolBotAssignment — มอบหมายรายกลุ่ม/รายคน (AD-36, ADR §4.3.1)
+--   หน่วย: ทั้งหลักสูตร ("LessonKey" NULL) หรือบทเรียนเดียวในหลักสูตร ("LessonKey" มีค่า) — ไม่มอบรายด่าน (ด่านตามบทเรียน)
+--   อ้างหลักสูตรด้วย "CurriculumKey" (คงที่ข้าม revision) และบทเรียนด้วย "LessonKey" — ใช้ revision ที่เผยแพร่ล่าสุดตอนนักเรียนเปิด
+--   สิ่งที่นักเรียนเห็น = union ของ assignment ที่ active ของ (ตัวเอง) ∪ (ทุกกลุ่มที่ตนเป็นสมาชิกในเทอมนั้น); ไม่มี assignment = ไม่เห็นบทเรียน
+--   ห้ามซ้ำ (OrgId, TermKey, TargetKind, TargetRef, CurriculumKey, LessonKey) ที่ Status=active — บังคับในโค้ดด้วย lock + idempotency ledger (AD-28)
+CREATE TABLE public."SchoolBotAssignment" (
+    "SchoolBotAssignmentId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
+    "OrgId" integer NOT NULL,
+    "TermKey" varchar(80) NOT NULL,                        -- "{NYear}-{NTerm}" ใช้ได้ทั้ง 2 โหมด
+    "TargetKind" varchar(16) NOT NULL,                     -- group | learner
+    "TargetRef" integer NOT NULL,                          -- group: ClassroomId (SB) / SchoolBotGroupId · learner: TUser.SId (SB) / SchoolBotUserId
+    "CurriculumKey" uuid NOT NULL,                         -- SchoolBotCurriculum."CurriculumKey"
+    "LessonKey" uuid NULL,                                 -- SchoolBotLesson."LessonKey"; NULL = ทั้งหลักสูตร
+    "Status" varchar(16) NOT NULL,                         -- active | cancelled
+    "AssignedBy" varchar(512) NOT NULL,                    -- principal ของครู เช่น org:{OrgId}:...
+    "AssignedAt" timestamptz NOT NULL,
+    "CancelledBy" varchar(512) NULL,
+    "CancelledAt" timestamptz NULL,
+    "IsDelete" boolean NOT NULL DEFAULT false,
+    "CreateBy" integer NULL DEFAULT NULL,
+    "CreateDate" timestamptz NULL DEFAULT NULL,
+    "UpdateBy" integer NULL DEFAULT NULL,
+    "UpdateDate" timestamptz NULL DEFAULT NULL,
+    CONSTRAINT "PK_SchoolBotAssignment" PRIMARY KEY ("SchoolBotAssignmentId")
+);
+
+
+-- #############################################################################
+-- PART B — Section 011: audit การ login (1 ตาราง, ใหม่ใน Rev 10) — ADR Rev 10 AD-57, data-model §4.8
+-- #############################################################################
+
+-- SchoolBotLoginEvent — audit ทุก login (standalone), exchange (SB-linked/TAdmin), refresh, logout · append-only
+--   ไม่มีคอลัมน์ audit (IsDelete/CreateBy/...) เพราะไม่แก้ไขแถว และลบด้วย job รายวันเมื่อเกิน 180 วัน (OQ-R10-4)
+--   ห้ามเก็บรหัสผ่าน, token ของ SB/School Bot, trustedDeviceToken, OTP และ body ของ response จาก SB
+--   รหัสผิด/ล็อก/2FA ของบัญชี SB อยู่ใน TB_LoginAttempts ของ SB ไม่อยู่ที่นี่
+--   "OrgId" NULL ได้เมื่อ orgId ที่ส่งมาไม่มีจริง (ค่าที่ส่งมาเก็บใน "OrgIdRequested") หรือเป็น TAdmin
+--   ตารางนี้โตเร็ว — ค้นตาม OrgId/Username เป็น sequential scan (PK-only) วัดใน SL-P1-05 (R-18) ก่อนเสนอ index ให้ผู้ใช้อนุมัติ
+CREATE TABLE public."SchoolBotLoginEvent" (
+    "SchoolBotLoginEventId" bigint GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 NO CYCLE) NOT NULL,
+    "OccurredAt" timestamptz NOT NULL,
+    "OrgId" integer NULL,
+    "OrgIdRequested" integer NULL,
+    "Source" varchar(16) NOT NULL,                         -- standalone | schoolbright | tadmin
+    "Channel" varchar(16) NOT NULL,                        -- web | desktop | admin
+    "Step" varchar(24) NOT NULL,                           -- password | exchange | refresh | logout
+    "Username" varchar(100) NULL,                          -- standalone: lower(trim) ของที่พิมพ์ · exchange: NULL
+    "ProfileKind" varchar(16) NULL,                        -- รู้เมื่อ map สำเร็จ
+    "ProfileId" integer NULL,
+    "SessionId" integer NULL,                              -- logical ref → SchoolBotSession (ไม่มี FK)
+    "Result" varchar(32) NOT NULL,                         -- success | invalid_credentials | account_locked | account_inactive | org_unavailable | org_mismatch
+                                                           -- | use_schoolbright_login | license_required | device_not_entitled | rate_limited | sb_token_invalid
+                                                           -- | sb_token_expired | sb_token_reused | sb_unavailable | sb_contract | session_revoked
+    "Reason" varchar(200) NULL,                            -- เหตุผลจริงสำหรับคนตรวจ ห้ามมีค่าลับ
+    "UpstreamStatus" integer NULL,                         -- HTTP status จาก SB (เฉพาะ exchange)
+    "ClientIp" varchar(45) NULL,
+    "DeviceJkt" varchar(64) NULL,
+    "UserAgent" varchar(256) NULL,
+    "RequestId" uuid NOT NULL,
+    "LatencyMs" integer NULL,
+    CONSTRAINT "PK_SchoolBotLoginEvent" PRIMARY KEY ("SchoolBotLoginEventId")
+);
+
+
 COMMIT;
+
+
+-- #############################################################################
+-- PART C — VERIFY (อ่านอย่างเดียว รันหลัง COMMIT) — ทุกแถวต้องได้ result = 'ok'
+-- จำนวนตารางที่คาด: 46 = 33 (Rev7 32 − StaffRole + Lesson Missions 2) + 13 ตารางใหม่
+--   ใหม่ (Rev8): Organization, OrgBindingHistory, OrgPolicy, User, UserCredential, UserRole,
+--                Term, Group, GroupMember, GroupTeacher, LearnerLevel, Assignment
+--   ใหม่ (Rev 10): LoginEvent
+-- #############################################################################
+
+SELECT 'table count = 46' AS check_name,
+       CASE WHEN count(*) = 46 THEN 'ok' ELSE 'FAIL: ' || count(*) END AS result
+FROM information_schema.tables
+WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name LIKE 'SchoolBot%'
+UNION ALL
+SELECT 'no SchoolId column left',
+       CASE WHEN count(*) = 0 THEN 'ok' ELSE 'FAIL: ' || string_agg(table_name, ', ') END
+FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name LIKE 'SchoolBot%' AND column_name = 'SchoolId'
+UNION ALL
+SELECT 'SchoolBotStaffRole removed',
+       CASE WHEN count(*) = 0 THEN 'ok' ELSE 'FAIL' END
+FROM information_schema.tables
+WHERE table_schema = 'public' AND table_name = 'SchoolBotStaffRole'
+UNION ALL
+SELECT 'SchoolBotAdminRole / SchoolBotLevelMapping not created (AD-25, AD-34)',
+       CASE WHEN count(*) = 0 THEN 'ok' ELSE 'FAIL: ' || string_agg(table_name, ', ') END
+FROM information_schema.tables
+WHERE table_schema = 'public' AND table_name IN ('SchoolBotAdminRole', 'SchoolBotLevelMapping')
+UNION ALL
+SELECT 'SchoolBotLevel has MasterCode',
+       CASE WHEN count(*) = 1 THEN 'ok' ELSE 'FAIL' END
+FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name = 'SchoolBotLevel' AND column_name = 'MasterCode'
+UNION ALL
+SELECT 'every SchoolBot table has OrgId column',
+       CASE WHEN count(*) = 0 THEN 'ok' ELSE 'FAIL: ' || string_agg(t.table_name, ', ') END
+FROM information_schema.tables t
+WHERE t.table_schema = 'public' AND t.table_type = 'BASE TABLE' AND t.table_name LIKE 'SchoolBot%'
+  AND NOT EXISTS (SELECT 1 FROM information_schema.columns c
+                  WHERE c.table_schema = t.table_schema AND c.table_name = t.table_name AND c.column_name = 'OrgId')
+UNION ALL
+SELECT 'PK-only: no FOREIGN KEY / UNIQUE constraints',
+       CASE WHEN count(*) = 0 THEN 'ok' ELSE 'FAIL: ' || string_agg(tc.table_name || '.' || tc.constraint_name, ', ') END
+FROM information_schema.table_constraints tc
+WHERE tc.table_schema = 'public' AND tc.table_name LIKE 'SchoolBot%'
+  AND tc.constraint_type IN ('FOREIGN KEY', 'UNIQUE')
+UNION ALL
+SELECT 'PK-only (pg_constraint): no FOREIGN KEY / UNIQUE / CHECK / EXCLUDE constraint',
+       CASE WHEN count(*) = 0 THEN 'ok' ELSE 'FAIL: ' || string_agg(rel.relname || '.' || con.conname || '(' || con.contype::text || ')', ', ') END
+FROM pg_constraint con
+JOIN pg_class rel ON rel.oid = con.conrelid
+JOIN pg_namespace nsp ON nsp.oid = rel.relnamespace
+WHERE nsp.nspname = 'public' AND rel.relname LIKE 'SchoolBot%'
+  AND con.contype NOT IN ('p', 'n')                       -- 'n' = NOT NULL constraint (PostgreSQL 18+) ไม่นับ
+UNION ALL
+SELECT 'PK-only: no index other than the primary key (AD-53)',
+       CASE WHEN count(*) = 0 THEN 'ok' ELSE 'FAIL: ' || string_agg(i.tablename || '.' || i.indexname, ', ') END
+FROM pg_indexes i
+WHERE i.schemaname = 'public' AND i.tablename LIKE 'SchoolBot%'
+  AND i.indexname <> 'PK_' || i.tablename
+UNION ALL
+SELECT 'every SchoolBot table has exactly one primary key',
+       CASE WHEN count(*) = 0 THEN 'ok' ELSE 'FAIL: ' || string_agg(t.table_name, ', ') END
+FROM information_schema.tables t
+WHERE t.table_schema = 'public' AND t.table_type = 'BASE TABLE' AND t.table_name LIKE 'SchoolBot%'
+  AND (SELECT count(*) FROM information_schema.table_constraints tc
+       WHERE tc.table_schema = t.table_schema AND tc.table_name = t.table_name
+         AND tc.constraint_type = 'PRIMARY KEY') <> 1
+UNION ALL
+SELECT 'Rev 10: SchoolBotLoginEvent exists with PK_SchoolBotLoginEvent',
+       CASE WHEN count(*) = 1 THEN 'ok' ELSE 'FAIL' END
+FROM information_schema.table_constraints
+WHERE table_schema = 'public' AND table_name = 'SchoolBotLoginEvent'
+  AND constraint_type = 'PRIMARY KEY' AND constraint_name = 'PK_SchoolBotLoginEvent'
+UNION ALL
+SELECT 'Rev 10: SchoolBotLoginEvent has no password/token column',
+       CASE WHEN count(*) = 0 THEN 'ok' ELSE 'FAIL: ' || string_agg(column_name, ', ') END
+FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name = 'SchoolBotLoginEvent'
+  AND (column_name ILIKE '%password%' OR column_name ILIKE '%token%')
+UNION ALL
+SELECT 'Rev 10: SchoolBotSession new columns (AbsoluteExpiresAt NOT NULL, RevokeReason, SourceTokenHash)',
+       CASE WHEN count(*) = 3 THEN 'ok' ELSE 'FAIL: found ' || count(*) || ' of 3' END
+FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name = 'SchoolBotSession'
+  AND ((column_name = 'AbsoluteExpiresAt' AND is_nullable = 'NO' AND data_type = 'timestamp with time zone')
+    OR (column_name = 'RevokeReason' AND is_nullable = 'YES' AND character_maximum_length = 32)
+    OR (column_name = 'SourceTokenHash' AND is_nullable = 'YES' AND character_maximum_length = 64))
+UNION ALL
+SELECT 'Rev 10: SchoolBotSession.SourceTokenExpiresAt removed',
+       CASE WHEN count(*) = 0 THEN 'ok' ELSE 'FAIL' END
+FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name = 'SchoolBotSession' AND column_name = 'SourceTokenExpiresAt'
+UNION ALL
+SELECT 'Rev 10: SchoolBotSession.Channel NOT NULL without default',
+       CASE WHEN count(*) = 1 THEN 'ok' ELSE 'FAIL' END
+FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name = 'SchoolBotSession' AND column_name = 'Channel'
+  AND is_nullable = 'NO' AND column_default IS NULL
+UNION ALL
+SELECT 'TODO-1: SchoolBotLicense.SchoolName kept',
+       CASE WHEN count(*) = 1 THEN 'ok' ELSE 'FAIL' END
+FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name = 'SchoolBotLicense' AND column_name = 'SchoolName'
+UNION ALL
+SELECT 'all SchoolBot tables empty after reset',
+       CASE WHEN (SELECT count(*) FROM public."SchoolBotOrganization") = 0
+             AND (SELECT count(*) FROM public."SchoolBotLicense") = 0
+             AND (SELECT count(*) FROM public."SchoolBotCurriculum") = 0
+             AND (SELECT count(*) FROM public."SchoolBotUser") = 0
+             AND (SELECT count(*) FROM public."SchoolBotSession") = 0
+             AND (SELECT count(*) FROM public."SchoolBotLoginEvent") = 0 THEN 'ok' ELSE 'FAIL' END;
+
+
+-- =============================================================================
+-- Change Log
+-- 2026-11-19 arch — SL-P1-01b: แทน Rev7 (32 ตาราง SchoolId) ด้วย baseline 46 ตาราง OrgId ที่ยกจาก PART B ของ
+--   reset-schoolbotdb-rev8.sql (รวม Rev 10: SchoolBotLoginEvent และคอลัมน์ SchoolBotSession) + VERIFY จาก PART C
+-- 2026-10-29 — ใบงาน094 DBA-002/004 (Rev7, ดูประวัติ git)
+-- =============================================================================

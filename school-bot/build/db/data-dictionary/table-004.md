@@ -12,6 +12,8 @@
 
 **ขอบเขต:** รองรับทั้งส่วนกลาง (SchoolId=NULL) และรายโรงเรียน (SchoolId>0)
 
+**แบบเป้าหมาย P1:** Rev8 ใช้ `OrgId` ใน tuple แทนฟิลด์ tenant เดิม และใช้ `OrgId = NULL` สำหรับคำสั่งส่วนกลาง ตารางฟิลด์ในหน้านี้อ้างจาก Rev7 ดู [สัญญา idempotency §1](../../architecture/idempotency-001.md)
+
 ## ทุกฟิลด์ในตาราง
 
 เรียงตาม SQL; “ว่างได้” หมายถึงเก็บ NULL ได้ ค่าจาก server ยังต้องผ่านกฎใน [สัญญาข้อมูล](../data-contract-rules.md)

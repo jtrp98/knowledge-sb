@@ -6,6 +6,10 @@
 ขอบเขต: เฉพาะคอลัมน์ที่เป็น PII/identifier ของบุคคล — คอลัมน์อื่นไม่ลิสต์ · ปิดท้ายด้วย flag ส่งต่อ jpo
 ตอบ finding: [SEC001-010](../security/security.md) (data inventory/retention/masking ของข้อมูลผู้เยาว์ — ผู้รับผิดชอบ [DBA-002 (Core DDL)](../plan/index.md) และ [DBA-005 (Learning DDL)](../plan/index.md) ตามการส่งต่อใน security.md)
 
+## ข้อมูลเพิ่มตาม baseline 46 ตาราง
+
+`SchoolBotLoginEvent` เก็บ Username, ClientIp, DeviceJkt และ UserAgent พร้อมรหัสติดตามคำขอ ผลการเข้าใช้ และรหัส profile/session เมื่อมี เก็บ 180 วันตาม ADR Rev 10 นับจาก `OccurredAt` ให้ใช้สิทธิ์อ่านและ export ตามสัญญา audit และปิดประเด็น OQ-10 ก่อนเปิด production. ตารางและฟิลด์ในส่วนถัดไปเป็นหลักฐานของ Rev7. [พจนานุกรม SchoolBotLoginEvent](./data-dictionary/schoolbot-login-event.md) · [ข้อกำหนด Rev 10](../architecture/adr-bridge-tenant-001-data-model.md)
+
 ## 1. สรุปก่อนรายละเอียด
 
 - **ไม่มีคอลัมน์เฉพาะสำหรับ direct identifier** (ชื่อ-นามสกุล/เลขบัตร/อีเมล/เบอร์โทร) ใน 32 ตาราง — แต่ free-text (Reason/Feedback/Name/note) และ jsonb ยังบรรจุข้อมูลเหล่านี้ได้; ตัวตนจริงของบุคคลอยู่ใน legacy DB (Master/School) ตาม data-model.md

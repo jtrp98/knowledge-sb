@@ -1,10 +1,12 @@
-# ตาราง SchoolBot ทั้ง 32 ตาราง
+# ตาราง SchoolBot ทั้ง 32 ตารางตาม Rev7
+
+[ฐานเป้าหมาย Rev8 + Rev 10 จำนวน 46 ตาราง](../reset-schoolbotdb-rev8.sql) ใช้ `OrgId` ตาม [ADR Rev 9/10](../../architecture/adr-bridge-tenant-001.md) (baseline [schoolbot_db.sql](../schoolbot_db.sql); ดูรายละเอียด [SchoolBotLoginEvent](./schoolbot-login-event.md) และ [SchoolBotSession](./table-006.md))
 
 [กลับคู่มือภาพรวม](../data-model.md) · [ตารางเดิมของ SchoolBright](../data-legacy-001.md)
 
 กดชื่อตารางเพื่อดูว่า 1 แถวหมายถึงอะไร ตัวอย่าง ผู้ใช้ข้อมูล ฟิลด์ครบทุกตัว และการเชื่อมตาราง ชนิด/NULL/ค่าเริ่มต้นอ้างจาก SQL ไม่ใช่การคาดเดา
 
-ร่าง SQL ปัจจุบันคง PRIMARY KEY 32 รายการ; UNIQUE/FK/CHECK เป็น 0. ความสัมพันธ์ ความไม่ซ้ำ และเงื่อนไขข้อมูลเดิมเป็นกฎเชิงตรรกะของ application; งานนี้ไม่เพิ่มหรือพิสูจน์ implementation ทดแทน (NOT_IMPLEMENTED). ชนิดข้อมูลและ identity เดิมคงอยู่; CreateBy/CreateDate/UpdateBy/UpdateDate รับ NULL และ DEFAULT NULL ทุกตาราง; ฟิลด์อื่นคง nullability/default เดิม; ยังไม่ได้รันฐานจริง
+SQL Rev7คง PRIMARY KEY 32 รายการ; UNIQUE/FK/CHECK เป็น 0. ความสัมพันธ์ ความไม่ซ้ำ และเงื่อนไขข้อมูลเดิมเป็นกฎเชิงตรรกะของ application; งานนี้ไม่เพิ่มหรือพิสูจน์ implementation ทดแทน (NOT_IMPLEMENTED). ชนิดข้อมูลและ identity เดิมคงอยู่; CreateBy/CreateDate/UpdateBy/UpdateDate รับ NULL และ DEFAULT NULL ทุกตาราง; ฟิลด์อื่นคง nullability/default เดิม
 
 ## สิทธิ์ใช้แอปและผู้ใช้
 
@@ -13,7 +15,7 @@
 | [SchoolBotLicense](./table-001.md) | สิทธิ์ใช้แอปของโรงเรียน |
 | [SchoolBotLicenseBinding](./table-002.md) | ประวัติผูก License กับเครื่อง |
 | [SchoolBotSession](./table-006.md) | การเข้าใช้ แยกช่องทางและ profile |
-| [SchoolBotStaffRole](./table-007.md) | บทบาทพนักงานส่วนกลาง |
+| [SchoolBotStaffRole](./table-007.md) | บทบาทพนักงานส่วนกลางใน Rev7 ตารางนี้ถูกตัดออกจาก Rev8 |
 
 ## โครงงาน
 
@@ -26,7 +28,7 @@
 
 | ตาราง | เก็บอะไร |
 |---|---|
-| [SchoolBotLevel](./table-010.md) | ระดับหลักสูตรกลาง |
+| [SchoolBotLevel](./table-010.md) | ชั้นปีตาม ADR Rev 9 พร้อมฟิลด์ Rev8 และหมายเหตุเทียบ Rev7 |
 | [SchoolBotLevelPromotionPolicy](./table-011.md) | เกณฑ์เลื่อน Level แต่ละฉบับ |
 | [SchoolBotCurriculum](./table-012.md) | หลักสูตรของ Level หนึ่งฉบับ |
 | [SchoolBotLesson](./table-013.md) | หน่วยบทเรียนในหลักสูตร |

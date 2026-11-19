@@ -1,10 +1,22 @@
-# PII รายคอลัมน์ของ 32 ตาราง SchoolBot
+# PII รายคอลัมน์ของ School Bot
 
 > แก้ล่าสุด 2026-11-02 · แก้โดย arch · ขอโดย ผู้ใช้ (เรียบเรียงตามกติกาเอกสารใหม่ ความหมายไม่เปลี่ยน)
 
 [กลับเอกสารหลัก](./pii-inventory-001.md)
 
-## 3. รายตาราง — เฉพาะคอลัมน์ที่เป็น PII/identifier ของบุคคล
+## คอลัมน์ Rev 10
+
+| ตาราง | คอลัมน์ | ชนิด | การเข้าถึงและระยะเก็บ |
+|---|---|---|---|
+| SchoolBotLoginEvent | Username | varchar(100) | ชื่อบัญชีที่กรอกใน standalone เก็บ 180 วัน |
+| SchoolBotLoginEvent | ClientIp | varchar(45) | รหัสเครือข่าย เก็บ 180 วัน |
+| SchoolBotLoginEvent | UserAgent | varchar(256) | ข้อมูลเบราว์เซอร์หรือแอป เก็บ 180 วัน |
+| SchoolBotLoginEvent | DeviceJkt | varchar(64) | รหัสอุปกรณ์ เก็บ 180 วัน |
+| SchoolBotSession | SourceTokenHash | varchar(64) | hash ของ token ต้นทาง จำกัดการเข้าถึงและห้าม log |
+
+[พจนานุกรม LoginEvent](./data-dictionary/schoolbot-login-event.md) · [ข้อกำหนด Session](./data-dictionary/table-006.md)
+
+## รายตารางจาก baseline Rev 7
 
 | ตาราง | คอลัมน์ | ชนิด | ประเภทข้อมูล | หมายเหตุ |
 |---|---|---|---|---|

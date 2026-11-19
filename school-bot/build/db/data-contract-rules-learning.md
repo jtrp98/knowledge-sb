@@ -4,6 +4,14 @@
 
 [กลับเอกสารหลัก](./data-contract-rules.md)
 
+## แบบเป้าหมาย Rev8 และผลสำรวจ CourseRun
+
+Rev8 ใช้ `OrgId` เป็นขอบเขตข้อมูลและใช้ `OrgId = NULL` สำหรับเนื้อหากลาง Level หมายถึงชั้นปี รายละเอียดการมอบหมายและการแสดงแผนที่อยู่ใน P6 ตาม [ADR Rev 9](../architecture/adr-bridge-tenant-001.md)
+
+ผลสำรวจวันที่ 2026-11-18 ระบุว่ากฎ active CourseRun ในโค้ดรวมหลักสูตรด้วย จึงมี run สำหรับคนละหลักสูตรในห้องและเทอมเดียวกันได้ ให้ยืนยัน key และ lock จาก implementation ก่อนแก้สัญญาในงาน P1 ดู [CourseRun selection](../../modules/quiz/build/contracts/course-run-selection-001.md)
+
+## กฎ Rev7 สำหรับเทียบพฤติกรรมเดิม
+
 กฎในตารางเป็น invariants ที่ application ต้องรักษา ร่าง SQL คงเฉพาะ PRIMARY KEY และไม่มี UNIQUE/FK/CHECK การบังคับด้วย repository locks ยังไม่มี runtime evidence อ่าน [กฎการล็อกและ commit](./data-contract-rules-transactions.md) ร่วมด้วย
 
 | กลุ่ม | กฎ |

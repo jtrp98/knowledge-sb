@@ -1,13 +1,15 @@
 -- =============================================================================
--- reset-schoolbotdb-rev8.sql — ล้างและสร้าง SchoolBot DB ใหม่ตาม baseline Rev8 (tenant = OrgId)
+-- reset-schoolbotdb-rev8.sql — ล้างและสร้าง SchoolBot DB ใหม่ตาม baseline Rev8 (tenant = OrgId) · ปรับตาม ADR Rev 10 (§4.8) = 46 ตาราง
 --
 -- !!! คำเตือน: ไฟล์นี้ทำลายข้อมูลทั้งหมดในตาราง SchoolBot* ของ DB ที่รัน (DROP TABLE) ย้อนกลับไม่ได้นอกจาก restore backup !!!
 --     ข้อมูลที่หาย: license, binding เครื่อง Desktop, session, project, CourseRun, คะแนน, หลักสูตรกลาง, คลังข้อสอบ, release ทั้งหมด
 --
--- ที่มา: ADR knowledge/school-bot/build/architecture/adr-bridge-tenant-001.md Rev 7 (AD-15, AD-21..AD-41, §4.1–4.4)
+-- ที่มา: ADR knowledge/school-bot/build/architecture/adr-bridge-tenant-001.md Rev 9 + Rev 10 (AD-15, AD-21..AD-53, §4.1–4.4;
+--        Rev 10 AD-55/AD-57 และ data-model §4.8: SchoolBotLoginEvent + คอลัมน์ SchoolBotSession) · ใบงาน SL-P1-01a/b
+-- DDL ส่วน PART B ของไฟล์นี้ยกเป็น baseline knowledge/school-bot/build/db/schoolbot_db.sql (SL-P1-01b) — แก้ DDL ต้องแก้ทั้งสองไฟล์ให้ตรงกัน
 -- ฐานเดิม: knowledge/school-bot/build/db/schoolbot_db.sql Rev7 (32 ตาราง PK-only) + target INF/Migrations/002_lesson_import_source.sql
 --          + 2 ตาราง Lesson Missions ที่มีในโค้ดแต่ไม่มีใน Rev7 (SchoolBotDbContext.cs:221-244, entity SchoolBotLessonMission*.cs)
--- เขียนโดย arch 2026-11-18 · สถานะ: ร่าง รอผู้ใช้/DBA review · arch ไม่ได้รันไฟล์นี้
+-- เขียนโดย arch 2026-11-18 · ปรับ Rev 10 2026-11-19 · สถานะ: ร่าง รอทดสอบบน PostgreSQL ว่าง (SL-P1-01c) · arch ไม่ได้รันไฟล์นี้
 --
 -- ลำดับ env: dev → staging (ถ้ามี) → prod · ห้ามข้าม · รันทีละ env หลังผ่านขั้นก่อนหน้าครบ
 -- ขั้นตอนต่อ env:
@@ -19,7 +21,8 @@
 --      ตรวจไฟล์ได้ด้วย: pg_restore --list schoolbot-before-rev8-<ENV>-<YYYYMMDD>.dump
 --   3. รันไฟล์นี้ทั้งไฟล์ (psql -v ON_ERROR_STOP=1 -f reset-schoolbotdb-rev8.sql) — ส่วน DROP/CREATE อยู่ใน transaction เดียว
 --   4. ดูผลส่วน VERIFY ท้ายไฟล์ (รันหลัง COMMIT) ทุกข้อต้องเป็น ok
---   5. deploy backend ที่ entity/DbContext/DatabaseSelfCheck ตรงกับ Rev8 แล้วรัน DatabaseSelfCheck
+--   5. deploy backend ที่ entity/DbContext/DatabaseSelfCheck ตรงกับ baseline 46 ตาราง (SL-P1-02) แล้วรัน DatabaseSelfCheck
+--      ผู้ใช้ตกลง 2026-11-19: reset แต่ละ env ทำ "พร้อม deploy โค้ด P1-02" เท่านั้น (โค้ดวันนี้ยังใช้ SchoolId) — precheck รันล่วงหน้าได้
 --   6. Desktop ที่เคย activate ใน env นั้นต้อง activate ใหม่ด้วย license ใหม่ขององค์กร (entitlement เก่าใช้ไม่ได้)
 --   ไม่มี seed: หลักสูตรกลางล้างทิ้งไม่ต้องสร้างกลับ (AD-24); TAdmin ทุกคนมีสิทธิ์เต็มเหมือนเดิม ไม่มีตาราง role ของ TAdmin (AD-25)
 --   หลังรัน TAdmin สร้างองค์กร/license/หลักสูตรผ่านหน้าจอ
@@ -27,21 +30,28 @@
 --
 -- กติกา schema (ผู้ใช้ตัดสิน):
 --   - PRIMARY KEY อย่างเดียว ไม่มี FOREIGN KEY / UNIQUE / CHECK (คงแนวคำสั่งผู้ใช้ 2026-10-26 และ AD-21) — กฎไม่ซ้ำ/การอ้างอิงบังคับในโค้ด
---   - มี index ธรรมดา (non-unique) บน OrgId และคอลัมน์ค้นหาหลัก
+--   - ไม่มี index อื่นนอกจาก PRIMARY KEY (ผู้ใช้สั่ง 2026-11-19 "sql ไม่เอา index only pk" — AD-53)
+--     การเพิ่ม index ภายหลังต้องให้ผู้ใช้อนุมัติ และทำเป็น migration แยก (ADR R-18)
 --   - ไม่มีคอลัมน์ SchoolId ใน SchoolBot DB อีกต่อไป ทุกตาราง tenant ใช้ "OrgId"; เนื้อหากลาง/ระดับระบบใช้ "OrgId" NULL
 --   - SchoolBrightId อยู่ที่ SchoolBotOrganization ที่เดียว
 --   - คอลัมน์ audit (IsDelete, CreateBy, CreateDate, UpdateBy, UpdateDate) คงแบบ Rev7; ตาราง Lesson Missions คงรูปตามโค้ด (ไม่มี audit)
 --   - ไม่สร้าง role และไม่กำหนดสิทธิ์ฐานข้อมูล (เหมือน Rev7)
 --
--- TODO ที่ยังสรุปไม่ได้ (ไม่เดา — ต้องปิดก่อนรันใน prod):
---   TODO-1 SchoolBotLicense."SchoolName": คงไว้ตาม Rev7 แต่ซ้ำกับ SchoolBotOrganization."Name" — ตัดออกหรือคงเป็นชื่อที่พิมพ์บน license (build)
---   TODO-2 SchoolBotSession: คอลัมน์ใหม่ "IdentityProvider", "FamilyKey", "RotatedAt" เป็นข้อเสนอเพื่อ refresh rotation ของ standalone
---          (ADR §3.7) และค่า "ProfileKind" ของบัญชี standalone ('sb_student'/'sb_staff'?) — build ต้องยืนยัน
---   TODO-8 SchoolBotOrgBindingHistory."ActorAdminId": ความยาว/รูปแบบ AdminId ของ TAdmin (ใช้ varchar(64) ตาม SchoolBotSession."LegacyAdminId") (build)
---   TODO-9 "CreateBy"/"UpdateBy" เป็น integer ตาม Rev7 (sEmp/sId) — ใช้กับ SchoolBotUserId ของ standalone ได้ แต่เก็บ AdminId (string)
---          ของ TAdmin ไม่ได้ → การกระทำของ TAdmin บันทึกผ่าน SchoolBotAuditEvent."Actor" / "ActorAdminId" (varchar) แทน (build)
+-- TODO ที่ยังเปิด (ไม่บล็อก baseline):
 --   TODO-11 ค่า SchoolBotLevel."MasterCode" ที่ใช้จริง: เฟสแรกรองรับแค่ ป.1–6 = 211–216 (AD-39) ซึ่งอนุมานจากโค้ด SB
 --           ต้องยืนยันด้วย SELECT DISTINCT "MasterCode","SubLevel" FROM "TSubLevel" บน DB SchoolBright จริงก่อน TAdmin สร้าง Level (ADR §4.3)
+--           เป็น dependency ของ P6 ไม่ใช่ของ P1-01
+--   (ไม่ใช่ TODO ของ schema) ค่า "AbsoluteExpiresAt" ของ session standalone ADR ยังไม่กำหนด — คอลัมน์ NOT NULL ไม่มี default โค้ดเป็นผู้ใส่ค่า ตัดสินใน P3
+--
+-- TODO ที่ปิดใน SL-P1-01a (2026-11-19, ADR Rev 10 + ใบงาน SL-P1-01):
+--   TODO-1 ปิด (ผู้ใช้เลือก "คงไว้" 2026-11-19): คง SchoolBotLicense."SchoolName" เป็นชื่อที่พิมพ์บน license
+--          (ใช้อยู่ใน backend license/proto/FE — ตัดออกเกินขอบเขต P1)
+--   TODO-2 ปิด (ADR Rev 10 §4.8): SchoolBotSession."IdentityProvider" = standalone | schoolbright | tadmin (ตรง claim "src")
+--          "ProfileKind" = student | staff | tadmin (ตรง claim "kind" — ไม่ใช้ 'sb_student'/'sb_staff')
+--          คง "FamilyKey"/"RotatedAt" เพื่อตรวจ reuse ของ refresh token ทุกองค์กร (AD-54, "RevokeReason" = reuse)
+--   TODO-8 ปิด: SchoolBotOrgBindingHistory."ActorAdminId" = varchar(64) เท่า SchoolBotSession."LegacyAdminId" (SchoolBotDbContext HasMaxLength(64))
+--   TODO-9 ปิด: "CreateBy"/"UpdateBy" คง integer ตาม Rev7; การกระทำของ TAdmin บันทึกผ่าน SchoolBotAuditEvent."Actor" (varchar)
+--          และ SchoolBotOrgBindingHistory."ActorAdminId" (varchar) แทน
 --
 -- TODO ที่ปิดแล้วใน ADR Rev 6 (คงหมายเลขไว้เพื่ออ้างอิง):
 --   TODO-3 ปิด (AD-34): ตัด SchoolBotLevelMapping — map ผ่าน SchoolBotLevel."MasterCode" = TSubLevel.MasterCode
@@ -60,7 +70,7 @@ BEGIN;
 
 -- #############################################################################
 -- PART A — DROP ตาราง SchoolBot ทั้งหมด (รายชื่อชัดเจน ไม่ใช้ pattern เพื่อไม่ลบตารางอื่นโดยไม่ตั้งใจ)
--- ทั้ง Rev7 (32), Lesson Missions (2) และตาราง Rev8 (เผื่อรันซ้ำ)
+-- ทั้ง Rev7 (32), Lesson Missions (2) และตาราง Rev8/Rev 10 (เผื่อรันซ้ำ)
 -- #############################################################################
 
 DROP TABLE IF EXISTS
@@ -109,7 +119,8 @@ DROP TABLE IF EXISTS
     public."SchoolBotGroupMember",
     public."SchoolBotGroupTeacher",
     public."SchoolBotLearnerLevel",
-    public."SchoolBotAssignment";
+    public."SchoolBotAssignment",
+    public."SchoolBotLoginEvent";
 
 
 -- #############################################################################
@@ -147,8 +158,6 @@ CREATE TABLE public."SchoolBotOrganization" (
     "UpdateDate" timestamptz NULL DEFAULT NULL,
     CONSTRAINT "PK_SchoolBotOrganization" PRIMARY KEY ("OrgId")
 );
-CREATE INDEX "IX_SchoolBotOrganization_SchoolBrightId" ON public."SchoolBotOrganization" ("SchoolBrightId");
-CREATE INDEX "IX_SchoolBotOrganization_IsSchoolBotEnabled_Name" ON public."SchoolBotOrganization" ("IsSchoolBotEnabled", "Name");
 
 -- SchoolBotOrgBindingHistory — audit การผูก/เลิกผูกโรงเรียน SB (append-only)
 CREATE TABLE public."SchoolBotOrgBindingHistory" (
@@ -166,15 +175,14 @@ CREATE TABLE public."SchoolBotOrgBindingHistory" (
     "UpdateDate" timestamptz NULL DEFAULT NULL,
     CONSTRAINT "PK_SchoolBotOrgBindingHistory" PRIMARY KEY ("SchoolBotOrgBindingHistoryId")
 );
-CREATE INDEX "IX_SchoolBotOrgBindingHistory_OrgId" ON public."SchoolBotOrgBindingHistory" ("OrgId");
-CREATE INDEX "IX_SchoolBotOrgBindingHistory_SchoolBrightId" ON public."SchoolBotOrgBindingHistory" ("SchoolBrightId");
 
 -- SchoolBotOrgPolicy — กฎรายองค์กรเฟสแรก: โควตาบัญชีรวมทั้งองค์กร ใช้เฉพาะ standalone (AD-20)
 -- กฎ username/password ยังไม่ทำ (AD-14) จะเพิ่มคอลัมน์ด้วย migration ภายหลัง
 CREATE TABLE public."SchoolBotOrgPolicy" (
     "SchoolBotOrgPolicyId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
     "OrgId" integer NOT NULL,
-    "MaxAccounts" integer NULL,                            -- NULL = ไม่จำกัด · นับเฉพาะ SchoolBotUser ที่ Status=active และไม่ถูกลบ;
+    "MaxAccounts" integer NOT NULL,                        -- บังคับกรอกตอนสร้างองค์กร standalone ไม่มีค่าเริ่มต้น ไม่ผูก license (AD-47)
+                                                           -- นับเฉพาะ SchoolBotUser ที่ Status=active และไม่ถูกลบ;
                                                            -- ลดต่ำกว่าที่มีอยู่: บัญชีเดิมใช้ต่อได้ แต่สร้าง/เปิดเพิ่มไม่ได้ (AD-35)
     "IsDelete" boolean NOT NULL DEFAULT false,
     "CreateBy" integer NULL DEFAULT NULL,
@@ -183,7 +191,6 @@ CREATE TABLE public."SchoolBotOrgPolicy" (
     "UpdateDate" timestamptz NULL DEFAULT NULL,
     CONSTRAINT "PK_SchoolBotOrgPolicy" PRIMARY KEY ("SchoolBotOrgPolicyId")
 );
-CREATE INDEX "IX_SchoolBotOrgPolicy_OrgId" ON public."SchoolBotOrgPolicy" ("OrgId");
 
 
 -- #############################################################################
@@ -194,7 +201,7 @@ CREATE INDEX "IX_SchoolBotOrgPolicy_OrgId" ON public."SchoolBotOrgPolicy" ("OrgI
 -- SchoolBotLicense — ผูกองค์กร (D8)
 CREATE TABLE public."SchoolBotLicense" (
     "SchoolBotLicenseId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
-    "SchoolName" varchar(200) NOT NULL,                    -- TODO-1
+    "SchoolName" varchar(200) NOT NULL,                    -- ชื่อที่พิมพ์บน license (TODO-1 ปิด: คงไว้ ผู้ใช้ 2026-11-19)
     "KeyHash" varchar(64) NOT NULL,
     "KeyHint" varchar(32) NOT NULL,
     "ExpiresAt" timestamptz NOT NULL,
@@ -210,8 +217,6 @@ CREATE TABLE public."SchoolBotLicense" (
     "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotLicense" PRIMARY KEY ("SchoolBotLicenseId")
 );
-CREATE INDEX "IX_SchoolBotLicense_OrgId" ON public."SchoolBotLicense" ("OrgId");
-CREATE INDEX "IX_SchoolBotLicense_KeyHash" ON public."SchoolBotLicense" ("KeyHash");   -- ไม่ซ้ำ: บังคับในโค้ด (AD-28)
 
 CREATE TABLE public."SchoolBotLicenseBinding" (
     "SchoolBotLicenseBindingId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -231,8 +236,6 @@ CREATE TABLE public."SchoolBotLicenseBinding" (
     "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotLicenseBinding" PRIMARY KEY ("SchoolBotLicenseBindingId")
 );
-CREATE INDEX "IX_SchoolBotLicenseBinding_OrgId" ON public."SchoolBotLicenseBinding" ("OrgId");
-CREATE INDEX "IX_SchoolBotLicenseBinding_LicenseId" ON public."SchoolBotLicenseBinding" ("LicenseId");
 
 -- SchoolBotRelease — ระดับระบบ "OrgId" NULL
 CREATE TABLE public."SchoolBotRelease" (
@@ -253,7 +256,6 @@ CREATE TABLE public."SchoolBotRelease" (
     "OrgId" integer NULL,
     CONSTRAINT "PK_SchoolBotRelease" PRIMARY KEY ("SchoolBotReleaseId")
 );
-CREATE INDEX "IX_SchoolBotRelease_Channel_Platform_Lifecycle" ON public."SchoolBotRelease" ("Channel", "Platform", "Lifecycle");
 
 -- SchoolBotIdempotency — tuple (OrgId, Principal, Operation, RequestKey); OrgId NULL = ส่วนกลาง (ADR §4.5)
 CREATE TABLE public."SchoolBotIdempotency" (
@@ -277,7 +279,6 @@ CREATE TABLE public."SchoolBotIdempotency" (
     "OrgId" integer NULL,
     CONSTRAINT "PK_SchoolBotIdempotency" PRIMARY KEY ("SchoolBotIdempotencyId")
 );
-CREATE INDEX "IX_SchoolBotIdempotency_OrgId_Principal_Operation_RequestKey" ON public."SchoolBotIdempotency" ("OrgId", "Principal", "Operation", "RequestKey");
 
 CREATE TABLE public."SchoolBotAuditEvent" (
     "SchoolBotAuditEventId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -295,29 +296,32 @@ CREATE TABLE public."SchoolBotAuditEvent" (
     "OrgId" integer NULL,
     CONSTRAINT "PK_SchoolBotAuditEvent" PRIMARY KEY ("SchoolBotAuditEventId")
 );
-CREATE INDEX "IX_SchoolBotAuditEvent_OrgId_EntityType_EntityId" ON public."SchoolBotAuditEvent" ("OrgId", "EntityType", "EntityId");
 
 
 -- #############################################################################
 -- PART B — Section 002: Session, Projects (3 ตาราง, จาก Rev7 Section 002) — ตัด SchoolBotStaffRole
 -- #############################################################################
 
--- SchoolBotSession — ใช้ทั้ง session เดิมและ refresh token ของ standalone (ADR §3.7) · TODO-2
+-- SchoolBotSession — session/refresh token ของ School Bot ทุกโหมด (ADR Rev 10 AD-54/AD-56, §3.9, data-model §4.8)
+--   SB-linked/TAdmin ได้ session จาก exchange (ไม่เก็บ token ของ SchoolBright — เก็บเฉพาะ SHA-256 ใน "SourceTokenHash" เพื่อกันแลกซ้ำ)
+--   กติกาไม่ซ้ำของ "TokenHash"/"SourceTokenHash" บังคับในโค้ดใต้ advisory lock (AD-28) ไม่มี UNIQUE/index (AD-53, R-18)
 CREATE TABLE public."SchoolBotSession" (
     "SchoolBotSessionId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
-    "Channel" varchar(16) NOT NULL DEFAULT 'desktop',
-    "IdentityProvider" varchar(16) NOT NULL,               -- TODO-2: schoolbright | schoolbot | tadmin
+    "Channel" varchar(16) NOT NULL,                        -- web | desktop | admin (ไม่มีค่าเริ่มต้น — Rev 10 บังคับใส่)
+    "IdentityProvider" varchar(16) NOT NULL,               -- standalone | schoolbright | tadmin (= claim "src", TODO-2 ปิด)
     "AccountId" integer NULL,
     "TokenHash" varchar(64) NOT NULL,
-    "FamilyKey" uuid NULL,                                 -- TODO-2: กลุ่ม refresh token สำหรับตรวจ reuse
-    "RotatedAt" timestamptz NULL,                          -- TODO-2
-    "ProfileKind" varchar(16) NULL,
-    "ProfileId" integer NULL,
+    "FamilyKey" uuid NULL,                                 -- กลุ่ม refresh token สำหรับตรวจ reuse (TODO-2 ปิด: คง)
+    "RotatedAt" timestamptz NULL,                          -- (TODO-2 ปิด: คง)
+    "ProfileKind" varchar(16) NULL,                        -- student | staff | tadmin (= claim "kind")
+    "ProfileId" integer NULL,                              -- ref ของ subject: TUser.SId / TEmployee.SEmp (SB-linked), SchoolBotUserId (standalone)
     "LegacyAdminId" varchar(64) NULL,
-    "DeviceJkt" varchar(64) NULL,
-    "SourceTokenExpiresAt" timestamptz NULL,
+    "DeviceJkt" varchar(64) NULL,                          -- desktop: hash ของ deviceId (claim "dev")
+    "SourceTokenHash" varchar(64) NULL,                    -- Rev 10: SHA-256 (hex) ของ token SchoolBright ที่ใช้ exchange — ไม่เก็บตัว token
     "ExpiresAt" timestamptz NOT NULL,
+    "AbsoluteExpiresAt" timestamptz NOT NULL,              -- Rev 10: อายุสูงสุดของ session family (SB-linked/TAdmin = exchange + 12 ชม., OQ-R10-5)
     "RevokedAt" timestamptz NULL,
+    "RevokeReason" varchar(32) NULL,                       -- Rev 10: logout | reuse | password_reset | org_disabled | account_inactive | admin
     "IsDelete" boolean NOT NULL DEFAULT false,
     "CreateBy" integer NULL DEFAULT NULL,
     "CreateDate" timestamptz NULL DEFAULT NULL,
@@ -326,9 +330,6 @@ CREATE TABLE public."SchoolBotSession" (
     "OrgId" integer NULL,                                  -- NULL เฉพาะ session ของ TAdmin (ไม่สังกัดองค์กร)
     CONSTRAINT "PK_SchoolBotSession" PRIMARY KEY ("SchoolBotSessionId")
 );
-CREATE INDEX "IX_SchoolBotSession_TokenHash" ON public."SchoolBotSession" ("TokenHash");   -- ไม่ซ้ำ: token สุ่ม 256 bit + ตรวจในโค้ด (AD-28)
-CREATE INDEX "IX_SchoolBotSession_OrgId_ProfileKind_ProfileId" ON public."SchoolBotSession" ("OrgId", "ProfileKind", "ProfileId");
-CREATE INDEX "IX_SchoolBotSession_FamilyKey" ON public."SchoolBotSession" ("FamilyKey");
 
 CREATE TABLE public."SchoolBotProject" (
     "SchoolBotProjectId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -345,7 +346,6 @@ CREATE TABLE public."SchoolBotProject" (
     "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotProject" PRIMARY KEY ("SchoolBotProjectId")
 );
-CREATE INDEX "IX_SchoolBotProject_OrgId_OwnerKind_OwnerId" ON public."SchoolBotProject" ("OrgId", "OwnerKind", "OwnerId");
 
 CREATE TABLE public."SchoolBotProjectRevision" (
     "SchoolBotProjectRevisionId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -361,7 +361,6 @@ CREATE TABLE public."SchoolBotProjectRevision" (
     "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotProjectRevision" PRIMARY KEY ("SchoolBotProjectRevisionId")
 );
-CREATE INDEX "IX_SchoolBotProjectRevision_OrgId_ProjectId_Revision" ON public."SchoolBotProjectRevision" ("OrgId", "ProjectId", "Revision");
 
 
 -- #############################################################################
@@ -386,8 +385,6 @@ CREATE TABLE public."SchoolBotLevel" (
     "OrgId" integer NULL,
     CONSTRAINT "PK_SchoolBotLevel" PRIMARY KEY ("SchoolBotLevelId")
 );
-CREATE INDEX "IX_SchoolBotLevel_OrgId_Ordinal" ON public."SchoolBotLevel" ("OrgId", "Ordinal");
-CREATE INDEX "IX_SchoolBotLevel_MasterCode" ON public."SchoolBotLevel" ("MasterCode");
 
 CREATE TABLE public."SchoolBotLevelPromotionPolicy" (
     "SchoolBotLevelPromotionPolicyId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -403,7 +400,6 @@ CREATE TABLE public."SchoolBotLevelPromotionPolicy" (
     "OrgId" integer NULL,
     CONSTRAINT "PK_SchoolBotLevelPromotionPolicy" PRIMARY KEY ("SchoolBotLevelPromotionPolicyId")
 );
-CREATE INDEX "IX_SchoolBotLevelPromotionPolicy_LevelId" ON public."SchoolBotLevelPromotionPolicy" ("LevelId");
 
 CREATE TABLE public."SchoolBotCurriculum" (
     "SchoolBotCurriculumId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -424,8 +420,6 @@ CREATE TABLE public."SchoolBotCurriculum" (
     "OrgId" integer NULL,
     CONSTRAINT "PK_SchoolBotCurriculum" PRIMARY KEY ("SchoolBotCurriculumId")
 );
-CREATE INDEX "IX_SchoolBotCurriculum_OrgId_CurriculumKey_Revision" ON public."SchoolBotCurriculum" ("OrgId", "CurriculumKey", "Revision");
-CREATE INDEX "IX_SchoolBotCurriculum_LevelId_Lifecycle" ON public."SchoolBotCurriculum" ("LevelId", "Lifecycle");
 
 CREATE TABLE public."SchoolBotLesson" (
     "SchoolBotLessonId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -444,7 +438,6 @@ CREATE TABLE public."SchoolBotLesson" (
     "OrgId" integer NULL,
     CONSTRAINT "PK_SchoolBotLesson" PRIMARY KEY ("SchoolBotLessonId")
 );
-CREATE INDEX "IX_SchoolBotLesson_CurriculumId" ON public."SchoolBotLesson" ("CurriculumId");
 
 CREATE TABLE public."SchoolBotMission" (
     "SchoolBotMissionId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -462,7 +455,6 @@ CREATE TABLE public."SchoolBotMission" (
     "OrgId" integer NULL,
     CONSTRAINT "PK_SchoolBotMission" PRIMARY KEY ("SchoolBotMissionId")
 );
-CREATE INDEX "IX_SchoolBotMission_LessonId" ON public."SchoolBotMission" ("LessonId");
 
 CREATE TABLE public."SchoolBotCriteria" (
     "SchoolBotCriteriaId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -480,7 +472,6 @@ CREATE TABLE public."SchoolBotCriteria" (
     "OrgId" integer NULL,
     CONSTRAINT "PK_SchoolBotCriteria" PRIMARY KEY ("SchoolBotCriteriaId")
 );
-CREATE INDEX "IX_SchoolBotCriteria_MissionId_Revision" ON public."SchoolBotCriteria" ("MissionId", "Revision");
 
 CREATE TABLE public."SchoolBotActivity" (
     "SchoolBotActivityId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -500,7 +491,6 @@ CREATE TABLE public."SchoolBotActivity" (
     "OrgId" integer NULL,
     CONSTRAINT "PK_SchoolBotActivity" PRIMARY KEY ("SchoolBotActivityId")
 );
-CREATE INDEX "IX_SchoolBotActivity_LessonId" ON public."SchoolBotActivity" ("LessonId");
 
 CREATE TABLE public."SchoolBotQuestionBank" (
     "SchoolBotQuestionBankId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -519,7 +509,6 @@ CREATE TABLE public."SchoolBotQuestionBank" (
     "OrgId" integer NULL,
     CONSTRAINT "PK_SchoolBotQuestionBank" PRIMARY KEY ("SchoolBotQuestionBankId")
 );
-CREATE INDEX "IX_SchoolBotQuestionBank_OrgId_BankKey_Revision" ON public."SchoolBotQuestionBank" ("OrgId", "BankKey", "Revision");
 
 
 -- #############################################################################
@@ -546,7 +535,6 @@ CREATE TABLE public."SchoolBotCourseRun" (
     "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotCourseRun" PRIMARY KEY ("SchoolBotCourseRunId")
 );
-CREATE INDEX "IX_SchoolBotCourseRun_OrgId_ClassroomId_NYear_NTerm" ON public."SchoolBotCourseRun" ("OrgId", "ClassroomId", "NYear", "NTerm");
 
 CREATE TABLE public."SchoolBotScoringPolicy" (
     "SchoolBotScoringPolicyId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -561,7 +549,6 @@ CREATE TABLE public."SchoolBotScoringPolicy" (
     "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotScoringPolicy" PRIMARY KEY ("SchoolBotScoringPolicyId")
 );
-CREATE INDEX "IX_SchoolBotScoringPolicy_OrgId_CourseRunId" ON public."SchoolBotScoringPolicy" ("OrgId", "CourseRunId");
 
 CREATE TABLE public."SchoolBotCourseRunActivity" (
     "SchoolBotCourseRunActivityId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -578,7 +565,6 @@ CREATE TABLE public."SchoolBotCourseRunActivity" (
     "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotCourseRunActivity" PRIMARY KEY ("SchoolBotCourseRunActivityId")
 );
-CREATE INDEX "IX_SchoolBotCourseRunActivity_OrgId_CourseRunId" ON public."SchoolBotCourseRunActivity" ("OrgId", "CourseRunId");
 
 CREATE TABLE public."SchoolBotSubmission" (
     "SchoolBotSubmissionId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -598,7 +584,6 @@ CREATE TABLE public."SchoolBotSubmission" (
     "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotSubmission" PRIMARY KEY ("SchoolBotSubmissionId")
 );
-CREATE INDEX "IX_SchoolBotSubmission_OrgId_LearnerId" ON public."SchoolBotSubmission" ("OrgId", "LearnerId");
 
 CREATE TABLE public."SchoolBotGradingJob" (
     "SchoolBotGradingJobId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -617,8 +602,6 @@ CREATE TABLE public."SchoolBotGradingJob" (
     "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotGradingJob" PRIMARY KEY ("SchoolBotGradingJobId")
 );
-CREATE INDEX "IX_SchoolBotGradingJob_State_NextAttemptAt" ON public."SchoolBotGradingJob" ("State", "NextAttemptAt");
-CREATE INDEX "IX_SchoolBotGradingJob_OrgId_SubmissionId" ON public."SchoolBotGradingJob" ("OrgId", "SubmissionId");
 
 CREATE TABLE public."SchoolBotAssessment" (
     "SchoolBotAssessmentId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -641,7 +624,6 @@ CREATE TABLE public."SchoolBotAssessment" (
     "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotAssessment" PRIMARY KEY ("SchoolBotAssessmentId")
 );
-CREATE INDEX "IX_SchoolBotAssessment_OrgId_SubmissionId" ON public."SchoolBotAssessment" ("OrgId", "SubmissionId");
 
 CREATE TABLE public."SchoolBotAttempt" (
     "SchoolBotAttemptId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -665,7 +647,6 @@ CREATE TABLE public."SchoolBotAttempt" (
     "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotAttempt" PRIMARY KEY ("SchoolBotAttemptId")
 );
-CREATE INDEX "IX_SchoolBotAttempt_OrgId_CourseRunId_LearnerId" ON public."SchoolBotAttempt" ("OrgId", "CourseRunId", "LearnerId");
 
 CREATE TABLE public."SchoolBotRetakeGrant" (
     "SchoolBotRetakeGrantId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -682,7 +663,6 @@ CREATE TABLE public."SchoolBotRetakeGrant" (
     "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotRetakeGrant" PRIMARY KEY ("SchoolBotRetakeGrantId")
 );
-CREATE INDEX "IX_SchoolBotRetakeGrant_OrgId_CourseRunId_LearnerId" ON public."SchoolBotRetakeGrant" ("OrgId", "CourseRunId", "LearnerId");
 
 
 -- #############################################################################
@@ -711,7 +691,6 @@ CREATE TABLE public."SchoolBotGradeSlot" (
     "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotGradeSlot" PRIMARY KEY ("SchoolBotGradeSlotId")
 );
-CREATE INDEX "IX_SchoolBotGradeSlot_OrgId_CourseRunId" ON public."SchoolBotGradeSlot" ("OrgId", "CourseRunId");
 
 CREATE TABLE public."SchoolBotScoreMapping" (
     "SchoolBotScoreMappingId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -727,7 +706,6 @@ CREATE TABLE public."SchoolBotScoreMapping" (
     "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotScoreMapping" PRIMARY KEY ("SchoolBotScoreMappingId")
 );
-CREATE INDEX "IX_SchoolBotScoreMapping_OrgId_CourseRunId" ON public."SchoolBotScoreMapping" ("OrgId", "CourseRunId");
 
 CREATE TABLE public."SchoolBotScorePreview" (
     "SchoolBotScorePreviewId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -746,7 +724,6 @@ CREATE TABLE public."SchoolBotScorePreview" (
     "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotScorePreview" PRIMARY KEY ("SchoolBotScorePreviewId")
 );
-CREATE INDEX "IX_SchoolBotScorePreview_OrgId_CourseRunId" ON public."SchoolBotScorePreview" ("OrgId", "CourseRunId");
 
 CREATE TABLE public."SchoolBotScorePreviewItem" (
     "SchoolBotScorePreviewItemId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -763,7 +740,6 @@ CREATE TABLE public."SchoolBotScorePreviewItem" (
     "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotScorePreviewItem" PRIMARY KEY ("SchoolBotScorePreviewItemId")
 );
-CREATE INDEX "IX_SchoolBotScorePreviewItem_OrgId_ScorePreviewId" ON public."SchoolBotScorePreviewItem" ("OrgId", "ScorePreviewId");
 
 CREATE TABLE public."SchoolBotScoreExport" (
     "SchoolBotScoreExportId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -779,7 +755,6 @@ CREATE TABLE public."SchoolBotScoreExport" (
     "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotScoreExport" PRIMARY KEY ("SchoolBotScoreExportId")
 );
-CREATE INDEX "IX_SchoolBotScoreExport_OrgId_ScorePreviewId" ON public."SchoolBotScoreExport" ("OrgId", "ScorePreviewId");
 
 CREATE TABLE public."SchoolBotScoreOutbox" (
     "SchoolBotScoreOutboxId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -803,8 +778,6 @@ CREATE TABLE public."SchoolBotScoreOutbox" (
     "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotScoreOutbox" PRIMARY KEY ("SchoolBotScoreOutboxId")
 );
-CREATE INDEX "IX_SchoolBotScoreOutbox_State_NextAttemptAt" ON public."SchoolBotScoreOutbox" ("State", "NextAttemptAt");
-CREATE INDEX "IX_SchoolBotScoreOutbox_OrgId_ScoreExportId" ON public."SchoolBotScoreOutbox" ("OrgId", "ScoreExportId");
 
 
 -- #############################################################################
@@ -830,7 +803,6 @@ CREATE TABLE public."SchoolBotLevelProposal" (
     "OrgId" integer NOT NULL,
     CONSTRAINT "PK_SchoolBotLevelProposal" PRIMARY KEY ("SchoolBotLevelProposalId")
 );
-CREATE INDEX "IX_SchoolBotLevelProposal_OrgId_CourseRunId" ON public."SchoolBotLevelProposal" ("OrgId", "CourseRunId");
 
 
 -- #############################################################################
@@ -855,8 +827,6 @@ CREATE TABLE public."SchoolBotLessonMissionAccessEvent" (
     "ReopenedByAttemptKey" uuid NULL,
     CONSTRAINT "PK_SchoolBotLessonMissionAccessEvent" PRIMARY KEY ("SchoolBotLessonMissionAccessEventId")
 );
-CREATE INDEX "IX_SchoolBotLessonMissionAccessEvent_OrgId_ClassroomId_TermNo_LevelNo" ON public."SchoolBotLessonMissionAccessEvent" ("OrgId", "ClassroomId", "TermNo", "LevelNo");
-CREATE INDEX "IX_SchoolBotLessonMissionAccessEvent_EventKey" ON public."SchoolBotLessonMissionAccessEvent" ("EventKey");
 
 CREATE TABLE public."SchoolBotLessonMissionAttempt" (
     "SchoolBotLessonMissionAttemptId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -881,8 +851,6 @@ CREATE TABLE public."SchoolBotLessonMissionAttempt" (
     "Stars" smallint NULL,
     CONSTRAINT "PK_SchoolBotLessonMissionAttempt" PRIMARY KEY ("SchoolBotLessonMissionAttemptId")
 );
-CREATE INDEX "IX_SchoolBotLessonMissionAttempt_OrgId_LearnerId_ActivityId" ON public."SchoolBotLessonMissionAttempt" ("OrgId", "LearnerId", "ActivityId");
-CREATE INDEX "IX_SchoolBotLessonMissionAttempt_AttemptKey" ON public."SchoolBotLessonMissionAttempt" ("AttemptKey");
 
 
 -- #############################################################################
@@ -908,8 +876,6 @@ CREATE TABLE public."SchoolBotUser" (
     "UpdateDate" timestamptz NULL DEFAULT NULL,
     CONSTRAINT "PK_SchoolBotUser" PRIMARY KEY ("SchoolBotUserId")
 );
-CREATE INDEX "IX_SchoolBotUser_OrgId_Kind_Status" ON public."SchoolBotUser" ("OrgId", "Kind", "Status");
-CREATE INDEX "IX_SchoolBotUser_OrgId_StudentCode" ON public."SchoolBotUser" ("OrgId", "StudentCode");
 
 -- SchoolBotUserCredential — แยกจาก SchoolBotUser เพื่อให้ query รายชื่อไม่แตะ hash
 -- รหัสผ่านขั้นต่ำ 6 ตัว + ล็อกเมื่อผิดหลายครั้ง (AD-32) · "PasswordHash" เก็บรูป PHC เช่น $pbkdf2-sha256$i=600000$<salt>$<hash>
@@ -932,8 +898,6 @@ CREATE TABLE public."SchoolBotUserCredential" (
     "UpdateDate" timestamptz NULL DEFAULT NULL,
     CONSTRAINT "PK_SchoolBotUserCredential" PRIMARY KEY ("SchoolBotUserCredentialId")
 );
-CREATE INDEX "IX_SchoolBotUserCredential_OrgId_Username" ON public."SchoolBotUserCredential" ("OrgId", "Username");
-CREATE INDEX "IX_SchoolBotUserCredential_UserId" ON public."SchoolBotUserCredential" ("UserId");
 
 -- SchoolBotUserRole — สิทธิ์รายบัญชี = role ที่กำหนดให้บัญชี แต่ละ role มีสิทธิ์คงที่ในโค้ด ไม่มีเปิด/ปิดรายฟีเจอร์ (AD-27)
 -- บุคลากร (Kind=staff) มีได้หลาย role: teacher และ/หรือ org_admin; นักเรียน (Kind=student) มีได้แค่ student (AD-30, บังคับในโค้ด)
@@ -950,7 +914,6 @@ CREATE TABLE public."SchoolBotUserRole" (
     "UpdateDate" timestamptz NULL DEFAULT NULL,
     CONSTRAINT "PK_SchoolBotUserRole" PRIMARY KEY ("SchoolBotUserRoleId")
 );
-CREATE INDEX "IX_SchoolBotUserRole_OrgId_UserId" ON public."SchoolBotUserRole" ("OrgId", "UserId");
 
 
 -- #############################################################################
@@ -973,8 +936,6 @@ CREATE TABLE public."SchoolBotTerm" (
     "UpdateDate" timestamptz NULL DEFAULT NULL,
     CONSTRAINT "PK_SchoolBotTerm" PRIMARY KEY ("SchoolBotTermId")
 );
-CREATE INDEX "IX_SchoolBotTerm_OrgId_AcademicYear_TermCode" ON public."SchoolBotTerm" ("OrgId", "AcademicYear", "TermCode");
-CREATE INDEX "IX_SchoolBotTerm_OrgId_IsCurrent" ON public."SchoolBotTerm" ("OrgId", "IsCurrent");
 
 CREATE TABLE public."SchoolBotGroup" (
     "SchoolBotGroupId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -991,7 +952,6 @@ CREATE TABLE public."SchoolBotGroup" (
     "UpdateDate" timestamptz NULL DEFAULT NULL,
     CONSTRAINT "PK_SchoolBotGroup" PRIMARY KEY ("SchoolBotGroupId")
 );
-CREATE INDEX "IX_SchoolBotGroup_OrgId_TermId" ON public."SchoolBotGroup" ("OrgId", "TermId");
 
 CREATE TABLE public."SchoolBotGroupMember" (
     "SchoolBotGroupMemberId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -1008,8 +968,6 @@ CREATE TABLE public."SchoolBotGroupMember" (
     "UpdateDate" timestamptz NULL DEFAULT NULL,
     CONSTRAINT "PK_SchoolBotGroupMember" PRIMARY KEY ("SchoolBotGroupMemberId")
 );
-CREATE INDEX "IX_SchoolBotGroupMember_OrgId_GroupId" ON public."SchoolBotGroupMember" ("OrgId", "GroupId");
-CREATE INDEX "IX_SchoolBotGroupMember_OrgId_UserId" ON public."SchoolBotGroupMember" ("OrgId", "UserId");
 
 CREATE TABLE public."SchoolBotGroupTeacher" (
     "SchoolBotGroupTeacherId" integer GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 NO CYCLE) NOT NULL,
@@ -1024,8 +982,6 @@ CREATE TABLE public."SchoolBotGroupTeacher" (
     "UpdateDate" timestamptz NULL DEFAULT NULL,
     CONSTRAINT "PK_SchoolBotGroupTeacher" PRIMARY KEY ("SchoolBotGroupTeacherId")
 );
-CREATE INDEX "IX_SchoolBotGroupTeacher_OrgId_GroupId" ON public."SchoolBotGroupTeacher" ("OrgId", "GroupId");
-CREATE INDEX "IX_SchoolBotGroupTeacher_OrgId_UserId" ON public."SchoolBotGroupTeacher" ("OrgId", "UserId");
 
 
 -- #############################################################################
@@ -1049,7 +1005,6 @@ CREATE TABLE public."SchoolBotLearnerLevel" (
     "UpdateDate" timestamptz NULL DEFAULT NULL,
     CONSTRAINT "PK_SchoolBotLearnerLevel" PRIMARY KEY ("SchoolBotLearnerLevelId")
 );
-CREATE INDEX "IX_SchoolBotLearnerLevel_OrgId_LearnerId_TermKey" ON public."SchoolBotLearnerLevel" ("OrgId", "LearnerId", "TermKey");
 
 -- SchoolBotAssignment — มอบหมายรายกลุ่ม/รายคน (AD-36, ADR §4.3.1)
 --   หน่วย: ทั้งหลักสูตร ("LessonKey" NULL) หรือบทเรียนเดียวในหลักสูตร ("LessonKey" มีค่า) — ไม่มอบรายด่าน (ด่านตามบทเรียน)
@@ -1076,8 +1031,42 @@ CREATE TABLE public."SchoolBotAssignment" (
     "UpdateDate" timestamptz NULL DEFAULT NULL,
     CONSTRAINT "PK_SchoolBotAssignment" PRIMARY KEY ("SchoolBotAssignmentId")
 );
-CREATE INDEX "IX_SchoolBotAssignment_OrgId_TermKey_TargetKind_TargetRef" ON public."SchoolBotAssignment" ("OrgId", "TermKey", "TargetKind", "TargetRef");
-CREATE INDEX "IX_SchoolBotAssignment_OrgId_CurriculumKey_LessonKey" ON public."SchoolBotAssignment" ("OrgId", "CurriculumKey", "LessonKey");
+
+
+-- #############################################################################
+-- PART B — Section 011: audit การ login (1 ตาราง, ใหม่ใน Rev 10) — ADR Rev 10 AD-57, data-model §4.8
+-- #############################################################################
+
+-- SchoolBotLoginEvent — audit ทุก login (standalone), exchange (SB-linked/TAdmin), refresh, logout · append-only
+--   ไม่มีคอลัมน์ audit (IsDelete/CreateBy/...) เพราะไม่แก้ไขแถว และลบด้วย job รายวันเมื่อเกิน 180 วัน (OQ-R10-4)
+--   ห้ามเก็บรหัสผ่าน, token ของ SB/School Bot, trustedDeviceToken, OTP และ body ของ response จาก SB
+--   รหัสผิด/ล็อก/2FA ของบัญชี SB อยู่ใน TB_LoginAttempts ของ SB ไม่อยู่ที่นี่
+--   "OrgId" NULL ได้เมื่อ orgId ที่ส่งมาไม่มีจริง (ค่าที่ส่งมาเก็บใน "OrgIdRequested") หรือเป็น TAdmin
+--   ตารางนี้โตเร็ว — ค้นตาม OrgId/Username เป็น sequential scan (PK-only) วัดใน SL-P1-05 (R-18) ก่อนเสนอ index ให้ผู้ใช้อนุมัติ
+CREATE TABLE public."SchoolBotLoginEvent" (
+    "SchoolBotLoginEventId" bigint GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 NO CYCLE) NOT NULL,
+    "OccurredAt" timestamptz NOT NULL,
+    "OrgId" integer NULL,
+    "OrgIdRequested" integer NULL,
+    "Source" varchar(16) NOT NULL,                         -- standalone | schoolbright | tadmin
+    "Channel" varchar(16) NOT NULL,                        -- web | desktop | admin
+    "Step" varchar(24) NOT NULL,                           -- password | exchange | refresh | logout
+    "Username" varchar(100) NULL,                          -- standalone: lower(trim) ของที่พิมพ์ · exchange: NULL
+    "ProfileKind" varchar(16) NULL,                        -- รู้เมื่อ map สำเร็จ
+    "ProfileId" integer NULL,
+    "SessionId" integer NULL,                              -- logical ref → SchoolBotSession (ไม่มี FK)
+    "Result" varchar(32) NOT NULL,                         -- success | invalid_credentials | account_locked | account_inactive | org_unavailable | org_mismatch
+                                                           -- | use_schoolbright_login | license_required | device_not_entitled | rate_limited | sb_token_invalid
+                                                           -- | sb_token_expired | sb_token_reused | sb_unavailable | sb_contract | session_revoked
+    "Reason" varchar(200) NULL,                            -- เหตุผลจริงสำหรับคนตรวจ ห้ามมีค่าลับ
+    "UpstreamStatus" integer NULL,                         -- HTTP status จาก SB (เฉพาะ exchange)
+    "ClientIp" varchar(45) NULL,
+    "DeviceJkt" varchar(64) NULL,
+    "UserAgent" varchar(256) NULL,
+    "RequestId" uuid NOT NULL,
+    "LatencyMs" integer NULL,
+    CONSTRAINT "PK_SchoolBotLoginEvent" PRIMARY KEY ("SchoolBotLoginEventId")
+);
 
 
 -- ไม่มีส่วน SEED: หลักสูตรกลางไม่ต้องสร้างกลับ (AD-24) และไม่มีตาราง role ของ TAdmin (AD-25)
@@ -1087,13 +1076,14 @@ COMMIT;
 
 -- #############################################################################
 -- PART C — VERIFY (อ่านอย่างเดียว รันหลัง COMMIT) — ทุกแถวต้องได้ result = 'ok'
--- จำนวนตารางที่คาด: 45 = 33 (Rev7 32 − StaffRole + Lesson Missions 2) + 12 ตารางใหม่
---   ใหม่: Organization, OrgBindingHistory, OrgPolicy, User, UserCredential, UserRole,
---         Term, Group, GroupMember, GroupTeacher, LearnerLevel, Assignment
+-- จำนวนตารางที่คาด: 46 = 33 (Rev7 32 − StaffRole + Lesson Missions 2) + 13 ตารางใหม่
+--   ใหม่ (Rev8): Organization, OrgBindingHistory, OrgPolicy, User, UserCredential, UserRole,
+--                Term, Group, GroupMember, GroupTeacher, LearnerLevel, Assignment
+--   ใหม่ (Rev 10): LoginEvent
 -- #############################################################################
 
-SELECT 'table count = 45' AS check_name,
-       CASE WHEN count(*) = 45 THEN 'ok' ELSE 'FAIL: ' || count(*) END AS result
+SELECT 'table count = 46' AS check_name,
+       CASE WHEN count(*) = 46 THEN 'ok' ELSE 'FAIL: ' || count(*) END AS result
 FROM information_schema.tables
 WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name LIKE 'SchoolBot%'
 UNION ALL
@@ -1130,18 +1120,80 @@ FROM information_schema.table_constraints tc
 WHERE tc.table_schema = 'public' AND tc.table_name LIKE 'SchoolBot%'
   AND tc.constraint_type IN ('FOREIGN KEY', 'UNIQUE')
 UNION ALL
-SELECT 'every tenant table has an OrgId index',
+SELECT 'PK-only (pg_constraint): no FOREIGN KEY / UNIQUE / CHECK / EXCLUDE constraint',
+       CASE WHEN count(*) = 0 THEN 'ok' ELSE 'FAIL: ' || string_agg(rel.relname || '.' || con.conname || '(' || con.contype::text || ')', ', ') END
+FROM pg_constraint con
+JOIN pg_class rel ON rel.oid = con.conrelid
+JOIN pg_namespace nsp ON nsp.oid = rel.relnamespace
+WHERE nsp.nspname = 'public' AND rel.relname LIKE 'SchoolBot%'
+  AND con.contype NOT IN ('p', 'n')                       -- 'n' = NOT NULL constraint (PostgreSQL 18+) ไม่นับ
+UNION ALL
+SELECT 'PK-only: no index other than the primary key (AD-53)',
+       CASE WHEN count(*) = 0 THEN 'ok' ELSE 'FAIL: ' || string_agg(i.tablename || '.' || i.indexname, ', ') END
+FROM pg_indexes i
+WHERE i.schemaname = 'public' AND i.tablename LIKE 'SchoolBot%'
+  AND i.indexname <> 'PK_' || i.tablename
+UNION ALL
+SELECT 'every SchoolBot table has exactly one primary key',
        CASE WHEN count(*) = 0 THEN 'ok' ELSE 'FAIL: ' || string_agg(t.table_name, ', ') END
 FROM information_schema.tables t
 WHERE t.table_schema = 'public' AND t.table_type = 'BASE TABLE' AND t.table_name LIKE 'SchoolBot%'
-  AND t.table_name NOT IN ('SchoolBotOrganization', 'SchoolBotRelease',
-                           'SchoolBotLevelPromotionPolicy', 'SchoolBotLesson', 'SchoolBotMission',
-                           'SchoolBotCriteria', 'SchoolBotActivity')   -- ตารางกลาง/ระดับระบบ index ตาม parent แทน
-  AND NOT EXISTS (SELECT 1 FROM pg_indexes i
-                  WHERE i.schemaname = 'public' AND i.tablename = t.table_name AND i.indexdef LIKE '%("OrgId"%')
+  AND (SELECT count(*) FROM information_schema.table_constraints tc
+       WHERE tc.table_schema = t.table_schema AND tc.table_name = t.table_name
+         AND tc.constraint_type = 'PRIMARY KEY') <> 1
+UNION ALL
+SELECT 'Rev 10: SchoolBotLoginEvent exists with PK_SchoolBotLoginEvent',
+       CASE WHEN count(*) = 1 THEN 'ok' ELSE 'FAIL' END
+FROM information_schema.table_constraints
+WHERE table_schema = 'public' AND table_name = 'SchoolBotLoginEvent'
+  AND constraint_type = 'PRIMARY KEY' AND constraint_name = 'PK_SchoolBotLoginEvent'
+UNION ALL
+SELECT 'Rev 10: SchoolBotLoginEvent has no password/token column',
+       CASE WHEN count(*) = 0 THEN 'ok' ELSE 'FAIL: ' || string_agg(column_name, ', ') END
+FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name = 'SchoolBotLoginEvent'
+  AND (column_name ILIKE '%password%' OR column_name ILIKE '%token%')
+UNION ALL
+SELECT 'Rev 10: SchoolBotSession new columns (AbsoluteExpiresAt NOT NULL, RevokeReason, SourceTokenHash)',
+       CASE WHEN count(*) = 3 THEN 'ok' ELSE 'FAIL: found ' || count(*) || ' of 3' END
+FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name = 'SchoolBotSession'
+  AND ((column_name = 'AbsoluteExpiresAt' AND is_nullable = 'NO' AND data_type = 'timestamp with time zone')
+    OR (column_name = 'RevokeReason' AND is_nullable = 'YES' AND character_maximum_length = 32)
+    OR (column_name = 'SourceTokenHash' AND is_nullable = 'YES' AND character_maximum_length = 64))
+UNION ALL
+SELECT 'Rev 10: SchoolBotSession.SourceTokenExpiresAt removed',
+       CASE WHEN count(*) = 0 THEN 'ok' ELSE 'FAIL' END
+FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name = 'SchoolBotSession' AND column_name = 'SourceTokenExpiresAt'
+UNION ALL
+SELECT 'Rev 10: SchoolBotSession.Channel NOT NULL without default',
+       CASE WHEN count(*) = 1 THEN 'ok' ELSE 'FAIL' END
+FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name = 'SchoolBotSession' AND column_name = 'Channel'
+  AND is_nullable = 'NO' AND column_default IS NULL
+UNION ALL
+SELECT 'TODO-1: SchoolBotLicense.SchoolName kept',
+       CASE WHEN count(*) = 1 THEN 'ok' ELSE 'FAIL' END
+FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name = 'SchoolBotLicense' AND column_name = 'SchoolName'
 UNION ALL
 SELECT 'all SchoolBot tables empty after reset',
        CASE WHEN (SELECT count(*) FROM public."SchoolBotOrganization") = 0
              AND (SELECT count(*) FROM public."SchoolBotLicense") = 0
              AND (SELECT count(*) FROM public."SchoolBotCurriculum") = 0
-             AND (SELECT count(*) FROM public."SchoolBotUser") = 0 THEN 'ok' ELSE 'FAIL' END;
+             AND (SELECT count(*) FROM public."SchoolBotUser") = 0
+             AND (SELECT count(*) FROM public."SchoolBotSession") = 0
+             AND (SELECT count(*) FROM public."SchoolBotLoginEvent") = 0 THEN 'ok' ELSE 'FAIL' END;
+
+-- =============================================================================
+-- Change Log
+-- 2026-11-19 arch — SL-P1-01a (ADR Rev 10, data-model §4.8): baseline 45 → 46 ตาราง
+--   + SchoolBotLoginEvent (bigint identity, PK-only) ใน Section 011 และในรายการ DROP ของ PART A
+--   SchoolBotSession: + "AbsoluteExpiresAt" NOT NULL, + "RevokeReason", + "SourceTokenHash"; − "SourceTokenExpiresAt"; "Channel" ไม่มี default
+--   ปิด TODO-1 (คง SchoolName), TODO-2, TODO-8, TODO-9; TODO-11 ยังเปิด
+--   VERIFY: นับ 46, ตรวจ pg_constraint ว่าไม่มี FK/UNIQUE/CHECK/EXCLUDE, ตรวจคอลัมน์ Rev 10, ตรวจ LoginEvent ไม่มีคอลัมน์ password/token
+--   ไม่เพิ่ม index · ยังเป็น transaction เดียว · arch ไม่ได้รันไฟล์นี้ (ทดสอบใน SL-P1-01c)
+-- 2026-11-19 arch — Rev 9 (AD-53): ลบ CREATE INDEX ทั้งหมด, VERIFY ตรวจ PK-only
+-- 2026-11-18 arch — สร้างร่างแรก (ADR Rev 4–8)
+-- =============================================================================

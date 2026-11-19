@@ -4,7 +4,11 @@
 
 [กลับกฎข้อมูล](./data-contract-rules.md) · [สัญญา idempotency ส่วนกลาง Rev1](../architecture/idempotency-001.md)
 
-## ฐานข้อมูลและการตรวจซ้ำ
+## แบบเป้าหมายตาม ADR Rev 9
+
+SchoolBotDB Rev8 ใช้ `OrgId` เป็นขอบเขต tenant และใช้ PK-only ความสัมพันธ์ข้ามฐานดำเนินผ่าน Bridge ตามแหล่งขององค์กร SchoolBright adapters ใช้กับองค์กรที่ผูก SchoolBright และช่องทางส่งเกรดเข้า SchoolBright ใช้เฉพาะโหมดนั้น ส่วน standalone อ่านข้อมูลของ School Bot และส่งออกคะแนนได้ตาม spec ดู [ADR Rev 9](../architecture/adr-bridge-tenant-001.md)
+
+## ฐานข้อมูลและการตรวจซ้ำตาม Rev7
 
 ตาม [มติ 027 (ที่ตั้งฐานข้อมูล)](../../shared/decisions/decisions-027.md) และ [มติ 029 (ใช้บัญชีเดิม ไม่เพิ่ม GRANT)](../../shared/decisions/decisions-029.md):
 

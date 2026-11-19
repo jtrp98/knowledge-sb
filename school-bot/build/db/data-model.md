@@ -2,9 +2,9 @@
 
 > Rev 8 · แก้ล่าสุด 2026-11-02 · แก้โดย arch · ขอโดย ผู้ใช้ (เรียบเรียงตามกติกาเอกสารใหม่ ความหมายไม่เปลี่ยน)
 
-เอกสารนี้อธิบายแบบข้อมูลเป้าหมายของ SchoolBot ตาม SQL ปัจจุบัน **32 ตาราง / 450 ฟิลด์ / PRIMARY KEY 32 รายการ** เพื่อให้รู้ว่าตารางไหนเก็บอะไรและใช้ข้อมูลเก่าจากที่ไหน การมีแบบและ SQL ไม่ได้หมายความว่าระบบเชื่อมฐานข้อมูลจริงแล้ว
+รายละเอียดด้านล่างอ้างอิง `schoolbot_db.sql` Rev7 ซึ่งมี **32 ตาราง / 450 ฟิลด์ / PRIMARY KEY 32 รายการ** แบบที่อนุมัติสำหรับ P1 คือ [ADR Rev 9](../architecture/adr-bridge-tenant-001.md) กับ [สคริปต์ Rev8](./reset-schoolbotdb-rev8.sql) ซึ่งมี 45 ตารางแบบ PK-only และย้าย tenant ของ SchoolBotDB ไปใช้ `OrgId`
 
-ร่าง SQL ปัจจุบันคง PRIMARY KEY 32 รายการ; UNIQUE/FK/CHECK เป็น 0. ความสัมพันธ์ ความไม่ซ้ำ และเงื่อนไขข้อมูลเดิมเป็นกฎเชิงตรรกะของ application; งานนี้ไม่เพิ่มหรือพิสูจน์ implementation ทดแทน (NOT_IMPLEMENTED). ชนิดข้อมูลและ identity เดิมคงอยู่; CreateBy/CreateDate/UpdateBy/UpdateDate รับ NULL และ DEFAULT NULL ทุกตาราง; ฟิลด์อื่นคง nullability/default เดิม; ยังไม่ได้รันฐานจริง
+SQL Rev7คง PRIMARY KEY 32 รายการ; UNIQUE/FK/CHECK เป็น 0. ความสัมพันธ์ ความไม่ซ้ำ และเงื่อนไขข้อมูลเดิมเป็นกฎเชิงตรรกะของ application; งานนี้ไม่เพิ่มหรือพิสูจน์ implementation ทดแทน (NOT_IMPLEMENTED). ชนิดข้อมูลและ identity เดิมคงอยู่; CreateBy/CreateDate/UpdateBy/UpdateDate รับ NULL และ DEFAULT NULL ทุกตาราง; ฟิลด์อื่นคง nullability/default เดิม
 
 ## เริ่มอ่านตรงนี้
 

@@ -4,6 +4,19 @@
 
 [กลับเอกสารหลัก](./data-contract-rules.md)
 
+## สัญญา P1 ตาม ADR Rev 10
+
+P1 ใช้ `SchoolBotOrganization.OrgId` เป็น tenant key ใน SchoolBotDB ส่วน `SchoolBrightId` เป็นตัวเชื่อมกับโรงเรียนเดิมและเป็น null สำหรับ standalone ตาม [ADR Rev 10](../architecture/adr-bridge-tenant-001.md) และ [สคริปต์ Rev8](./reset-schoolbotdb-rev8.sql)
+
+| กลุ่ม | สัญญาที่อนุมัติ |
+|---|---|
+| License และ Binding | ผูกกับองค์กร ตรวจความสอดคล้องของ license และ binding ในองค์กรเดียวกันและรักษากฎไม่ซ้ำภายใต้ transaction lock ใส่ `org_id` ใน entitlement และคง `school_id` สำหรับองค์กรที่ผูก SchoolBright |
+| Identity และ Session | session ของผู้ใช้อ้าง `OrgId` แยกแหล่ง SchoolBright, School Bot และ TAdmin ตามแบบใหม่ ตรวจความไม่ซ้ำของ `TokenHash` ใน repository Rev 10 เพิ่ม AbsoluteExpiresAt, RevokeReason และ SourceTokenHash พร้อมตัด SourceTokenExpiresAt. School Bot เป็นเจ้าของ token และ session ส่วนการเชื่อม login และ exchange อยู่ P3. บัญชี SB-linked ใช้ตัวตน SchoolBright โดยตรง |
+| Role | ตัด `SchoolBotStaffRole` จาก baseline บทบาท `org_admin`, `teacher`, `student` ของบัญชี standalone อยู่ที่ `SchoolBotUserRole` ส่วน TAdmin มีสิทธิ์เต็มทุกคนและใช้ principal `admin:{id}` |
+| Project | ตรวจเจ้าของและขอบเขตด้วย `(OrgId, OwnerKind, OwnerId)` ตาม ADR §4.5 |
+
+## กฎ Rev7 สำหรับเทียบพฤติกรรมเดิม
+
 กฎในตารางเป็น invariants ที่ application ต้องรักษา ร่าง SQL คงเฉพาะ PRIMARY KEY และไม่มี UNIQUE/FK/CHECK การบังคับด้วย repository locks ยังไม่มี runtime evidence อ่าน [กฎการล็อกและ commit](./data-contract-rules-transactions.md) ร่วมด้วย
 
 | กลุ่ม | กฎ |

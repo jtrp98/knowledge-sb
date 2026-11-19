@@ -1,18 +1,19 @@
 -- =============================================================================
--- Rollback: schoolbot_db_rollback.sql — ย้อนกลับ schoolbot_db.sql ทั้งหมด (Rev7 — 32 ตาราง, PRIMARY KEY only)
--- Target Database: SchoolBot DB (host 10.0.0.128 port 9499, database SchoolBot — ชื่อ DB เป็นสมมติฐาน), schema: public
--- สถานะ: รอคน review/รันเท่านั้น; ไม่มีผล rollback runtime
--- ใช้เฉพาะการสร้างใหม่รอบเดียวที่มีหลักฐานก่อนสร้างว่าไม่มีทั้ง32ตาราง และยังไม่เปิด writer
--- ห้ามใช้กับฐานที่สร้างไว้ตาม decisions-045 หรือฐานที่มีข้อมูล/ไม่ทราบ baseline
--- Baseline: decisions-026, decisions-027, decisions-028 · ที่มา: DBA (agy) review-005 (2026-10-22)
--- ทั้งไฟล์รันใน transaction เดียว: ส่วนใดล้ม = rollback ทั้งหมด
--- DESTRUCTIVE: DROP โครงสร้าง SchoolBot ทั้ง32ตาราง (006 → 001) ได้เฉพาะเมื่อว่างทั้งหมด
--- แนวทาง DROP พร้อมข้อมูลของฉบับเดิมถูกแทนที่แล้ว: guard ด้านล่างหยุดทันทีเมื่อมีข้อมูล/ตารางขาด/ไม่มีสิทธิ์
--- ไม่ใช้ CASCADE; ไม่ย้อนผลใน legacy DB; ถ้า guard หยุดให้คงตารางและส่งออกแบบวิธีกู้โดยไม่สูญข้อมูล
+-- Rollback: schoolbot_db_rollback.sql — ย้อนกลับ schoolbot_db.sql (baseline 46 ตาราง PK-only, Rev8 + ADR Rev 10 §4.8)
+-- แทน rollback ของ Rev7 (32 ตาราง) — ฉบับ Rev7 อยู่ในประวัติ git ของไฟล์นี้
+-- ใช้เฉพาะ: ย้อนการสร้าง baseline ใหม่ด้วย schoolbot_db.sql บนฐานที่ "ยังไม่มีข้อมูล" (เช่น container ทดสอบ SL-P1-01c
+--           หรือ env ที่เพิ่งสร้างแล้วพบปัญหาก่อนเปิด writer)
+-- ห้ามใช้: กับฐานที่มีข้อมูล หรือเพื่อกลับไป Rev7 (Rev7 ใช้ SchoolId — การกลับไปโค้ดรุ่นเก่าให้ restore จาก backup
+--          ที่ทำก่อน reset ตาม reset-schoolbotdb-rev8.sql ขั้นที่ 2 และ ADR §9)
+-- DESTRUCTIVE: DROP โครงสร้าง SchoolBot ทั้ง 46 ตาราง — guard ด้านล่างหยุดทันทีเมื่อ
+--   (ก) ตารางใดใน 46 ตารางไม่มีอยู่ (LOCK ล้ม) หรือ (ข) ตารางใดมีข้อมูลแม้แถวเดียว
+--   ถ้า guard หยุด: คงตารางไว้ทั้งหมด แล้วใช้ pg_dump/restore ตามแผน DBA แทน
+-- ทั้งไฟล์รันใน transaction เดียว ไม่ใช้ CASCADE ไม่แตะตารางที่ไม่ใช่ SchoolBot* (รายชื่อชัดเจน ไม่ใช้ pattern)
+-- รัน: psql -v ON_ERROR_STOP=1 -f schoolbot_db_rollback.sql
+-- สถานะ: ร่าง รอทดสอบใน SL-P1-01c · arch ไม่ได้รันไฟล์นี้
 -- =============================================================================
 
--- Change Log:
--- 2026-10-29 — ใบงาน094: เพิ่ม lock+ตรวจว่างครบ32ก่อน DROP; ไม่มีการรันหรือรับรองว่า rollback สำเร็จ
+\set ON_ERROR_STOP on
 
 BEGIN;
 
@@ -26,6 +27,7 @@ BEGIN
         SELECT unnest(ARRAY[
         'SchoolBotActivity',
         'SchoolBotAssessment',
+        'SchoolBotAssignment',
         'SchoolBotAttempt',
         'SchoolBotAuditEvent',
         'SchoolBotCourseRun',
@@ -34,14 +36,24 @@ BEGIN
         'SchoolBotCurriculum',
         'SchoolBotGradeSlot',
         'SchoolBotGradingJob',
+        'SchoolBotGroup',
+        'SchoolBotGroupMember',
+        'SchoolBotGroupTeacher',
         'SchoolBotIdempotency',
+        'SchoolBotLearnerLevel',
         'SchoolBotLesson',
+        'SchoolBotLessonMissionAccessEvent',
+        'SchoolBotLessonMissionAttempt',
         'SchoolBotLevel',
         'SchoolBotLevelPromotionPolicy',
         'SchoolBotLevelProposal',
         'SchoolBotLicense',
         'SchoolBotLicenseBinding',
+        'SchoolBotLoginEvent',
         'SchoolBotMission',
+        'SchoolBotOrgBindingHistory',
+        'SchoolBotOrgPolicy',
+        'SchoolBotOrganization',
         'SchoolBotProject',
         'SchoolBotProjectRevision',
         'SchoolBotQuestionBank',
@@ -54,90 +66,109 @@ BEGIN
         'SchoolBotScorePreviewItem',
         'SchoolBotScoringPolicy',
         'SchoolBotSession',
-        'SchoolBotStaffRole',
-        'SchoolBotSubmission'
+        'SchoolBotSubmission',
+        'SchoolBotTerm',
+        'SchoolBotUser',
+        'SchoolBotUserCredential',
+        'SchoolBotUserRole'
         ]::text[]) ORDER BY 1
     LOOP
-        -- ล็อกค้างถึง COMMIT; กัน writer แทรกหลังตรวจว่าง และตารางขาดทำให้ abort
+        -- ล็อกค้างถึง COMMIT: กัน writer แทรกหลังตรวจว่าง และถ้าตารางขาด LOCK จะ error ทำให้ abort ทั้งไฟล์
         EXECUTE format('LOCK TABLE public.%I IN ACCESS EXCLUSIVE MODE', target_name);
         EXECUTE format('SELECT EXISTS (SELECT 1 FROM public.%I)', target_name) INTO has_rows;
         IF has_rows THEN
-            RAISE EXCEPTION 'หยุด rollback: ตาราง % มีข้อมูล; ต้องคงข้อมูลและส่งออกแบบวิธีกู้', target_name;
+            RAISE EXCEPTION 'หยุด rollback: ตาราง % มีข้อมูล; ต้องคงข้อมูลและใช้ backup/restore ตามแผน DBA', target_name;
         END IF;
     END LOOP;
 END;
 $rollback_guard$;
 
 
--- #############################################################################
--- Section 006 Rollback: Level Proposal (1 table)
--- #############################################################################
+-- ไม่มี FK จึง DROP ลำดับใดก็ได้ — เรียงย้อน section ของ schoolbot_db.sql (011 → 000) เพื่ออ่านง่าย
 
-DROP TABLE IF EXISTS public."SchoolBotLevelProposal";
+-- Section 011: audit การ login (Rev 10)
+DROP TABLE public."SchoolBotLoginEvent";
 
+-- Section 010: Level ของนักเรียนและการมอบหมาย
+DROP TABLE public."SchoolBotAssignment";
+DROP TABLE public."SchoolBotLearnerLevel";
 
--- #############################################################################
--- Section 005 Rollback: GradeSlot, ScoreMapping, ScorePreview, Export, Outbox (6 tables)
--- #############################################################################
+-- Section 009: เทอมและกลุ่มของ standalone
+DROP TABLE public."SchoolBotGroupTeacher";
+DROP TABLE public."SchoolBotGroupMember";
+DROP TABLE public."SchoolBotGroup";
+DROP TABLE public."SchoolBotTerm";
 
-DROP TABLE IF EXISTS public."SchoolBotScoreOutbox";
-DROP TABLE IF EXISTS public."SchoolBotScoreExport";
-DROP TABLE IF EXISTS public."SchoolBotScorePreviewItem";
-DROP TABLE IF EXISTS public."SchoolBotScorePreview";
-DROP TABLE IF EXISTS public."SchoolBotScoreMapping";
-DROP TABLE IF EXISTS public."SchoolBotGradeSlot";
+-- Section 008: ผู้ใช้ standalone
+DROP TABLE public."SchoolBotUserRole";
+DROP TABLE public."SchoolBotUserCredential";
+DROP TABLE public."SchoolBotUser";
 
+-- Section 007: Lesson Missions
+DROP TABLE public."SchoolBotLessonMissionAttempt";
+DROP TABLE public."SchoolBotLessonMissionAccessEvent";
 
--- #############################################################################
--- Section 004 Rollback: CourseRun, Policy, Attempt, Submission, Grading (8 tables)
--- #############################################################################
+-- Section 006: Level Proposal
+DROP TABLE public."SchoolBotLevelProposal";
 
+-- Section 005: GradeSlot, ScoreMapping, ScorePreview, Export, Outbox
+DROP TABLE public."SchoolBotScoreOutbox";
+DROP TABLE public."SchoolBotScoreExport";
+DROP TABLE public."SchoolBotScorePreviewItem";
+DROP TABLE public."SchoolBotScorePreview";
+DROP TABLE public."SchoolBotScoreMapping";
+DROP TABLE public."SchoolBotGradeSlot";
 
-DROP TABLE IF EXISTS public."SchoolBotRetakeGrant";
-DROP TABLE IF EXISTS public."SchoolBotAttempt";
-DROP TABLE IF EXISTS public."SchoolBotAssessment";
-DROP TABLE IF EXISTS public."SchoolBotGradingJob";
-DROP TABLE IF EXISTS public."SchoolBotSubmission";
-DROP TABLE IF EXISTS public."SchoolBotCourseRunActivity";
-DROP TABLE IF EXISTS public."SchoolBotScoringPolicy";
-DROP TABLE IF EXISTS public."SchoolBotCourseRun";
+-- Section 004: CourseRun, Policy, Attempt, Submission, Grading
+DROP TABLE public."SchoolBotRetakeGrant";
+DROP TABLE public."SchoolBotAttempt";
+DROP TABLE public."SchoolBotAssessment";
+DROP TABLE public."SchoolBotGradingJob";
+DROP TABLE public."SchoolBotSubmission";
+DROP TABLE public."SchoolBotCourseRunActivity";
+DROP TABLE public."SchoolBotScoringPolicy";
+DROP TABLE public."SchoolBotCourseRun";
 
+-- Section 003: เนื้อหากลางและคลังข้อสอบ
+DROP TABLE public."SchoolBotQuestionBank";
+DROP TABLE public."SchoolBotActivity";
+DROP TABLE public."SchoolBotCriteria";
+DROP TABLE public."SchoolBotMission";
+DROP TABLE public."SchoolBotLesson";
+DROP TABLE public."SchoolBotCurriculum";
+DROP TABLE public."SchoolBotLevelPromotionPolicy";
+DROP TABLE public."SchoolBotLevel";
 
--- #############################################################################
--- Section 003 Rollback: Global Learning Content & Question Bank (8 tables)
--- #############################################################################
+-- Section 002: Session, Projects
+DROP TABLE public."SchoolBotProjectRevision";
+DROP TABLE public."SchoolBotProject";
+DROP TABLE public."SchoolBotSession";
 
-DROP TABLE IF EXISTS public."SchoolBotQuestionBank";
-DROP TABLE IF EXISTS public."SchoolBotActivity";
-DROP TABLE IF EXISTS public."SchoolBotCriteria";
-DROP TABLE IF EXISTS public."SchoolBotMission";
-DROP TABLE IF EXISTS public."SchoolBotLesson";
-DROP TABLE IF EXISTS public."SchoolBotCurriculum";
-DROP TABLE IF EXISTS public."SchoolBotLevelPromotionPolicy";
-DROP TABLE IF EXISTS public."SchoolBotLevel";
+-- Section 001: License, Release, Idempotency, Audit
+DROP TABLE public."SchoolBotAuditEvent";
+DROP TABLE public."SchoolBotIdempotency";
+DROP TABLE public."SchoolBotRelease";
+DROP TABLE public."SchoolBotLicenseBinding";
+DROP TABLE public."SchoolBotLicense";
 
-
--- #############################################################################
--- Section 002 Rollback: Identity, Session, StaffRole, Projects (4 tables)
--- #############################################################################
-
-
-DROP TABLE IF EXISTS public."SchoolBotProjectRevision";
-DROP TABLE IF EXISTS public."SchoolBotProject";
-DROP TABLE IF EXISTS public."SchoolBotStaffRole";
-DROP TABLE IF EXISTS public."SchoolBotSession";
-
-
--- #############################################################################
--- Section 001 Rollback: Base, License, Release, Idempotency, Audit (5 tables)
--- #############################################################################
-
-
-DROP TABLE IF EXISTS public."SchoolBotAuditEvent";
-DROP TABLE IF EXISTS public."SchoolBotIdempotency";
-DROP TABLE IF EXISTS public."SchoolBotRelease";
-DROP TABLE IF EXISTS public."SchoolBotLicenseBinding";
-DROP TABLE IF EXISTS public."SchoolBotLicense";
-
+-- Section 000: องค์กร
+DROP TABLE public."SchoolBotOrgPolicy";
+DROP TABLE public."SchoolBotOrgBindingHistory";
+DROP TABLE public."SchoolBotOrganization";
 
 COMMIT;
+
+
+-- VERIFY (อ่านอย่างเดียว รันหลัง COMMIT): ต้องได้ ok
+SELECT 'rollback: no SchoolBot table left' AS check_name,
+       CASE WHEN count(*) = 0 THEN 'ok' ELSE 'FAIL: ' || string_agg(table_name, ', ') END AS result
+FROM information_schema.tables
+WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name LIKE 'SchoolBot%';
+
+-- =============================================================================
+-- Change Log
+-- 2026-11-19 arch — SL-P1-01b: เปลี่ยนเป็น rollback ของ baseline 46 ตาราง (Rev8 + ADR Rev 10 §4.8, รวม SchoolBotLoginEvent)
+--   คง guard แบบ ใบงาน094 (LOCK + ตรวจว่างครบทุกตารางก่อน DROP) · DROP ไม่ใช้ IF EXISTS เพื่อให้ตารางขาดทำให้ล้มทั้งไฟล์
+--   เพิ่ม VERIFY หลัง COMMIT · ไม่ใช้กลับไป Rev7 (ใช้ backup แทน)
+-- 2026-10-29 — ใบงาน094: เพิ่ม lock+ตรวจว่างครบ 32 ก่อน DROP (Rev7, ดูประวัติ git)
+-- =============================================================================

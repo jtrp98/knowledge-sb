@@ -2,18 +2,20 @@
 
 > Rev 11 · แก้ล่าสุด 2026-11-02 · แก้โดย arch · ขอโดย ผู้ใช้ (เรียบเรียงตามกติกาเอกสารใหม่ ความหมายไม่เปลี่ยน)
 
-สัญญานี้กำหนดความสัมพันธ์ ความไม่ซ้ำ การบันทึกแบบ atomic และ HTTP ที่ใช้ร่วมกัน อ่านคู่กับ [แบบข้อมูลปัจจุบัน](./data-model.md) และ [นิยามชนิดข้อมูล](./data-dictionary/contract-001.md): `K` คือรหัสแถว int4, `I` คือ signed int32, `U` คือ UUID, `N` คือจำนวนเต็มตั้งแต่ 1, `Tn` คือข้อความไม่เกิน n ตัว และ `D` คือเวลา UTC
+สัญญานี้กำหนดความสัมพันธ์ ความไม่ซ้ำ การบันทึกแบบ atomic และ HTTP ที่ใช้ร่วมกัน อ่านคู่กับ [แบบข้อมูล Rev7](./data-model.md) และ [นิยามชนิดข้อมูล](./data-dictionary/contract-001.md): `K` คือรหัสแถว int4, `I` คือ signed int32, `U` คือ UUID, `N` คือจำนวนเต็มตั้งแต่ 1, `Tn` คือข้อความไม่เกิน n ตัว และ `D` คือเวลา UTC
+
+[ADR Rev 9](../architecture/adr-bridge-tenant-001.md) เป็นสัญญาเป้าหมายของ P1 สำหรับ tenant, ตัวตน และฐานข้อมูล Rev8 ใช้ `OrgId` ใน SchoolBotDB และเก็บ `SchoolBrightId` ที่องค์กรเพื่อเชื่อม SchoolBright รายละเอียด Rev7 ด้านล่างใช้ตรวจพฤติกรรมก่อน P1
 
 ## Relations / uniqueness / invariants
 
 Canonical เพิ่มเติม: [ผลเรียน/policy](../../modules/quiz/build/contracts/learning-rules-032-034.md), [mapping/export](../../modules/quiz/build/contracts/grade-rules-032-034.md); เป็น application invariants เพิ่มจาก SQL ด้านล่าง โดยกฎไม่ซ้ำเฉพาะ active ไม่เท่ากับกฎล็อกประวัติ
 
-ร่าง SQL ปัจจุบันคง PRIMARY KEY 32 รายการ; UNIQUE/FK/CHECK เป็น 0. ความสัมพันธ์ ความไม่ซ้ำ และเงื่อนไขข้อมูลเดิมเป็นกฎเชิงตรรกะของ application; งานนี้ไม่เพิ่มหรือพิสูจน์ implementation ทดแทน (NOT_IMPLEMENTED). ชนิดข้อมูลและ identity เดิมคงอยู่; CreateBy/CreateDate/UpdateBy/UpdateDate รับ NULL และ DEFAULT NULL ทุกตาราง; ฟิลด์อื่นคง nullability/default เดิม; ยังไม่ได้รันฐานจริง
+SQL Rev7คง PRIMARY KEY 32 รายการ; UNIQUE/FK/CHECK เป็น 0. ความสัมพันธ์ ความไม่ซ้ำ และเงื่อนไขข้อมูลเดิมเป็นกฎเชิงตรรกะของ application; งานนี้ไม่เพิ่มหรือพิสูจน์ implementation ทดแทน (NOT_IMPLEMENTED). ชนิดข้อมูลและ identity เดิมคงอยู่; CreateBy/CreateDate/UpdateBy/UpdateDate รับ NULL และ DEFAULT NULL ทุกตาราง; ฟิลด์อื่นคง nullability/default เดิม
 
 ## เลือกอ่านตามสัญญา
 
 - [การล็อกและ commit](./data-contract-rules-transactions.md): stable key, predicates และการบันทึก Project พร้อม Revision
-- [สิทธิ์ ตัวตน และโครงงาน](./data-contract-rules-identity.md): License, Binding, Session, StaffRole, TeacherGrant และ Project
+- [สิทธิ์ ตัวตน และโครงงาน](./data-contract-rules-identity.md) มีสัญญาองค์กรและตัวตน Rev8 พร้อมรายละเอียด Rev7 สำหรับเทียบพฤติกรรมเดิม
 - [เนื้อหากลางและผลเรียน](./data-contract-rules-learning.md): Level, หลักสูตร, กิจกรรม, Submission, Assessment และ Attempt
 - [ช่องคะแนนและงานระบบ](./data-contract-rules-grades.md): ownership, mapping, preview/export/outbox, promotion, release, idempotency และ audit
 - [การตรวจข้ามฐานและ replay](./data-contract-rules-cross-database.md): tenant, re-check, Progress และ replay window
