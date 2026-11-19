@@ -8,6 +8,12 @@ adapter จองคำสั่ง/ตรวจ replay และ commit ผล�
 
 ## 1. ขอบเขตและผลตอบ
 
+PostgreSQL storage ใช้ SHA-256 ของข้อความ UTF-8 ในรูป OrgId:RequestHash สำหรับคำขอระดับองค์กร และตรวจ replay เก่าด้วย principal และ hash ที่บันทึกไว้ภายในองค์กรเดียวกัน. การสร้างองค์กรใช้ admin principal กับ UUID ก่อนมี OrgId และเก็บ OrgId ของผลที่สร้างใน ledger.
+
+ตาม [ADR §4.5](./adr-bridge-tenant-001-data-model.md) สัญญา P1 ใช้ `(OrgId, Principal, Operation, RequestKey)` และใช้ `OrgId = NULL` กับคำสั่งส่วนกลาง ผู้ใช้องค์กรใช้ principal ตามช่องทางที่ขึ้นต้น `org:{OrgId}:` ส่วน TAdmin ใช้ `admin:{id}` ให้ resolve ทั้งองค์กรและผู้กระทำจากฝั่ง server และใช้ `OrgId` กับ hash ที่มี tenant เป็น input ฐาน Rev 10 มีเฉพาะ PK จึงต้องรักษาความไม่ซ้ำและการ commit ของ ledger ใน application
+
+### สัญญาและหลักฐานก่อน P1
+
 ใช้ `(SchoolId, Principal, Operation, RequestKey)`; SchoolId=NULL คือส่วนกลาง แยกจากโรงเรียนเลขบวก Principal จาก server มี namespace ช่องทาง/ชนิดผู้กระทำ ไม่รับจาก body หรือเทียบ account/student/employee ด้วยเลขอย่างเดียว
 
 BE-027 ใช้ SchoolId=NULL และ Principal=`staff_admin:{PrincipalId}` จาก session ที่ผ่านสิทธิ์ เทียบ Principal/Operation แบบ ordinal; RequestKey เทียบ UUID ที่ parse แล้ว Operation คงชื่อ `create_curriculum`, `update_curriculum_metadata`, `update_curriculum_content`, `publish_curriculum`
@@ -41,6 +47,8 @@ RequestHash เป็น SHA-256 ของ UTF-8 ตัวพิมพ์เล�
 **คำตัดสินลำดับทดสอบ:** `ConcurrentCreateReservesKeyBeforeCommitting` ต้องพัก A ใต้ store lock → เริ่ม B → ยืนยัน B ถูกส่งเข้า commit และยังไม่จบ → ปล่อย A → รอทั้งคู่ภายใน timeout; ปลด barrier ใน finally เสมอ ห้ามรอ B จบก่อนปล่อย A เพราะ B เป็นผู้รอ hash เดิมต้องสำเร็จทั้งคู่ด้วยผลเดิม; hash ต่าง A สำเร็จ B ได้ `409 IDEMPOTENCY_CONFLICT`; domain/audit/ledger เพิ่มหนึ่ง success ไม่เพิ่ม conflict/in-progress เพื่อให้ test เดิมจบ
 
 ## 3. Interface และหน่วย atomic
+
+ตัวอย่าง interface และ fixtures ด้านล่างบันทึกสัญญาก่อน P1 สมาชิก tenant ของ `IdempotencyCommand` ใช้ `int? OrgId` เมื่อปรับเข้าฐาน Rev8 ตาม §1
 
 เพิ่ม `IIdempotentSchoolBotCommit` ใน Application abstractions ให้ adapter จัดหา คง `ISchoolBotDbAdapter`/เมธอดเก่า ไม่บังคับแก้ consumer/fakes ทั้งหมด signature:
 

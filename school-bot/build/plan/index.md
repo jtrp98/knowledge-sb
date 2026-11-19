@@ -4,6 +4,10 @@
 
 > แก้ล่าสุด 2026-11-02 · แก้โดย gm · ขอโดย ผู้ใช้ (เรียบเรียงตามกติกาเอกสารใหม่ ความหมายไม่เปลี่ยน)
 
+## Standalone Login
+
+[ใบงาน Standalone Login P0/P1](./standalone-login-p0-p1-work-packages.md) ครอบคลุม hardening และฐานองค์กรตาม ADR Rev 9 ที่ผู้ใช้อนุมัติเมื่อ 2026-11-19
+
 ## Release Scope
 
 ขอบเขตถูกตรึงไว้ที่ระบบเต็ม 44 REQ (ข้อกำหนด) / 187 AC (เกณฑ์ตรวจรับ) / 82 กรณีทดสอบ TP001-082 รวม [AC-036-06 (logout และความล้มเหลวอย่างปลอดภัย)](../../modules/app-shell/shared/requirements/req-036.md) ตาม [กรณีทดสอบ logout](../test-plan/tp-001-amendment-005.md) เป็นพฤติกรรมเดิมตามคำสั่งผู้ใช้ 2026-10-28

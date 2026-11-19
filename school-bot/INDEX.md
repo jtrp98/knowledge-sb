@@ -42,7 +42,7 @@ SchoolBot เป็นระบบสำหรับการเรียนร�
 |---|---|---|---|---|---|
 | app-shell | App Shell (สารบัญ module) | draft | 2026-11-06 | - | [modules/app-shell](modules/app-shell/INDEX.md) |
 | arm-lab | Arm Lab (สารบัญ module) | draft | 2026-11-06 | app-shell, my-work | [modules/arm-lab](modules/arm-lab/INDEX.md) |
-| auth | - | - | - | - | modules/auth |
+| auth | Standalone Login และองค์กร (สารบัญ module) | draft | 2026-11-19 | app-shell, quiz, schoolbright-web/school-bot | [modules/auth](modules/auth/INDEX.md) |
 | block-lab | Block Lab (สารบัญ module) | draft | 2026-11-04 | app-shell, my-work | [modules/block-lab](modules/block-lab/INDEX.md) |
 | code-lab | Code Lab | draft | 2026-11-02 | app-shell, my-work | [modules/code-lab](modules/code-lab/INDEX.md) |
 | game-library | game-library (สารบัญ module) | draft | 2026-11-06 | app-shell, my-work, quiz | [modules/game-library](modules/game-library/INDEX.md) |

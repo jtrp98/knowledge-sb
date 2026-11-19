@@ -3,6 +3,8 @@ owner: spec
 ---
 # มติผู้ใช้ — ใช้ข้อมูล Login/User ที่มีอยู่แล้ว
 > ถูกแทนด้วย มติ 031 (เปลี่ยนเฉพาะพาธ school-bot-v2 เป็น school-bot) — [มติ 031](./decisions-031.md)
+>
+> **ขอบเขตหลังมติ 2026-11-19** หลักการใช้บัญชีเดิมใช้กับองค์กรที่ผูก SchoolBright ส่วน standalone ใช้บัญชี School Bot แยกตาม [ADR Rev 9](../../build/architecture/adr-bridge-tenant-001.md)
 
 ## ที่มา — 2026-10-21
 

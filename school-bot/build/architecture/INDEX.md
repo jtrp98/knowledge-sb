@@ -16,5 +16,5 @@ status: active
 | [idempotency-001.md](./idempotency-001.md) | นโยบาย Idempotency | มาตรฐานคำสั่งที่ไม่เกิดผลข้างเคียงซ้ำซ้อน |
 | [risks.md](./risks.md) / [risks-technical.md](./risks-technical.md) | การบริหารความเสี่ยงทางเทคนิค | รายการความเสี่ยงและมาตรการป้องกันความเสียหาย |
 | [index-requirements.md](./index-requirements.md) | แผนผังข้อกำหนดทางสถาปัตยกรรม | การเชื่อมโยงข้อกำหนดเชิงเทคนิค |
-| [adr-bridge-tenant-001.md](./adr-bridge-tenant-001.md) | ADR (Proposed): องค์กรเป็นแกน tenant + Bridge + standalone login | canonical model + port/adapter, field mapping SB↔SchoolBot, auth flow, migration SchoolId→OrgId, phase plan |
+| [ADR-bridge-tenant-001](./adr-bridge-tenant-001.md) | Accepted Rev 9, 2026-11-19 | `OrgId`, Bridge สำหรับ SchoolBright และ School Bot, login standalone และแผน P0–P6 |
 | [source-review-001.md](./source-review-001.md)..005 | การทบทวนซอร์สโค้ด | บันทึกการตรวจสอบโค้ดฐานเดิมและการประเมินทางเทคนิค |

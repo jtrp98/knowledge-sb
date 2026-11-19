@@ -22,5 +22,6 @@ target: sb-tech-upgrade-web-system
 
 | Module | สรุป | สถานะ | อัปเดต | เกี่ยวข้อง | อยู่ที่ |
 |---|---|---|---|---|---|
+| auth | Standalone Login และองค์กร (สารบัญ module) | draft | 2026-11-19 | พึ่ง schoolbright-web/school-bot | [school-bot/modules/auth](../school-bot/modules/auth/INDEX.md) |
 | quiz | บทเรียนและ Quiz (สารบัญ module) | released | 2026-11-08 | พึ่ง schoolbright-web/school-bot | [school-bot/modules/quiz](../school-bot/modules/quiz/INDEX.md) |
 <!-- baan:modules:end -->

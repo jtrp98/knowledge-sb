@@ -2,6 +2,12 @@
 
 > Rev 1 · แก้ล่าสุด 2026-11-04 · แก้โดย arch · ขอโดย ผู้ใช้ (ปิดช่องว่างสัญญาที่ inspect พบ — ยังไม่ลงโค้ด)
 
+## ผลสำรวจวันที่ 2026-11-18
+
+สเปก auth บันทึกว่าโค้ดมีทางสร้าง CourseRun สำหรับครูที่ได้รับมอบหมาย และรวมหลักสูตรไว้ในขอบเขต active run เมื่อเทียบข้อมูลอ้างอิงให้ใช้ [หลักฐาน as-built ของ auth](../../../auth/INDEX.md) ส่วนข้อความด้านล่างเป็นข้อเสนอ Rev 1 วันที่ 2026-11-04 ให้ยืนยันพาธ สิทธิ์ และกฎความไม่ซ้ำกับโค้ดก่อนใช้เป็นเกณฑ์ส่งงาน
+
+## ข้อเสนอ Rev 1
+
 สิ่งที่ตกลงแล้ว: "เลือกหลักสูตรลงห้อง" = สร้างแถว `SchoolBotCourseRun` ใหม่ (lifecycle planned) พร้อม `SchoolBotCourseRunActivity` ทุก Activity ของ revision นั้น · เพิ่ม 3 RPC ใน AssessmentService (CreateCourseRun, GetCourseRun, ListCourseRuns) และ HTTP ของ Gateway ใต้ `/api/service-school-bot/course-runs` · ไม่มี schema change · ผู้เรียกต้องเป็น school admin ทาง school_web ที่ License active · ตรวจห้อง/ปี/เทอม/แผนผ่าน port ใหม่ `ICourseRunTargetVerifier` ค่าเริ่มต้น fail closed (503) จนกว่าจะเชื่อม School DB จริง (ผูก gate G-CORE/DBA-003) · ยังไม่มี task ในแผนรับงานนี้ — เสนอ task BE ใหม่ให้ gm
 
 ## 1. ตรวจกับโค้ดจริง (as-built)
