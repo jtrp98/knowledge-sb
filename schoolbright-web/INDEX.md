@@ -17,6 +17,7 @@ target: sb-tech-upgrade-web-system
 |---|---|---|---|---|---|
 | school-bot | เว็บครู School Bot (สารบัญ module) · ขอโดย school-bot | draft | 2026-11-02 | school-bot/quiz | [modules/school-bot](modules/school-bot/INDEX.md) |
 | timetableai | timetableai — Module Index | draft | 2026-11-02 | - | [modules/timetableai](modules/timetableai/INDEX.md) |
+| subject-check-ins | ย้าย AttendanceController และ AttendanceHub สู่ sb-service-student-affiar + Gateway SSE | draft | 2026-11-26 | - | [features/subject-check-ins](features/subject-check-ins/INDEX.md) |
 
 **module ที่อยู่ project อื่นแต่เกี่ยวกับ project นี้**
 
