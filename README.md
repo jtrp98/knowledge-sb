@@ -2,20 +2,26 @@
 
 เก็บ requirements, decisions, contracts, design, handoff, แผนงานและหลักฐานที่ทีมต้องใช้ โดยจัดตาม project และ module เอกสารในชุดนี้มีทั้งข้อมูลปัจจุบันและประวัติจากเครื่องมือรุ่นก่อน ชื่อผู้ทำงาน วันที่ สถานะ และผลตรวจให้ตีความตาม source และขอบเขตของเอกสารนั้น
 
-## โครงสร้าง
+## โครงสร้าง (โครงสร้างกลางชุดเดียวสำหรับทั้ง 3 ค่าย)
+
+Knowledge ชุดนี้เป็น **แหล่งความจริงกลางชุดเดียว** ที่ Antigravity, Claude Code และ Codex อ่าน/เขียนร่วมกัน รองรับทั้ง **Neutral Knowledge v2** (กระชับ อ่านจบในรอบเดียว) และ **โครงสร้าง 3-slot เดิม** ควบคู่กัน (Backward-Compatible):
 
 ```text
 knowledge/
 ├── _shared/                    # ข้อกำหนดร่วมขององค์กร
 └── <project>/
-    ├── INDEX.md                # ทางเข้าของ project และตาราง module ที่สร้างจาก metadata
-    ├── shared/                 # ข้อกำหนด มติ สัญญาร่วม และ brand
-    ├── design/                 # เอกสารออกแบบระดับ project
-    ├── build/                  # สัญญา แผน และหลักฐานด้านพัฒนา
+    ├── INDEX.md                # ทางเข้าของ project และตาราง module/feature จาก `baan --index`
+    ├── repo-map.md             # [Neutral v2] แผนที่โครงสร้างโค้ด, entrypoints, คำสั่ง build/test จริง
+    ├── coding-pattern.md       # [Neutral v2] แบบแผนโค้ด, layering, error handling, test pattern
+    ├── ui-design-system.md     # [Neutral v2] Design System tokens, component rules, 5 UI states
+    ├── decisions/              # [Neutral v2] ADR และ Knowledge Gaps (เทียบ shared/decisions/)
+    ├── defects/                # [Neutral v2] ประวัติบั๊ก + Red-Green proofs (เทียบ shared/defects/)
+    ├── features/<feature>/     # [Neutral v2] งานฟีเจอร์แบบกระชับ (INDEX.md + plan.md)
+    ├── shared/                 # [3-slot เดิม] ข้อกำหนด มติ สัญญาร่วม และ brand
+    ├── design/                 # [3-slot เดิม] เอกสารออกแบบระดับ project
+    ├── build/                  # [3-slot เดิม] สัญญา แผน และหลักฐานด้านพัฒนา
     ├── changelog/              # ประวัติรายเดือน เพิ่มต่อท้าย
-    └── modules/<module>/
-        ├── INDEX.md            # metadata/status/platform/os/dependencies ของ module
-        └── shared/ design/ build/
+    └── modules/<module>/       # [3-slot เดิม] เอกสารรายโมดูล (shared/ design/ build/)
 ```
 
 ไม่ใช่ทุก project ต้องมีทุกโฟลเดอร์ เอกสารเดิมอาจแยก requirements หรือ OQ เป็นหลายไฟล์ ให้เปิด INDEX และใช้พาธที่อ้างจริง ไม่ย้ายหรือรวมไฟล์เพียงเพื่อให้เหมือนตัวอย่าง
