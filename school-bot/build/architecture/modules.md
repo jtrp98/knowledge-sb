@@ -1,22 +1,22 @@
 # ขอบเขตโมดูล
 
-> Rev 5 · แก้ล่าสุด 2026-11-09 · แก้โดย นายช่าง · ขอโดย ผู้ใช้ (ตรวจตำแหน่งและ implementation ปัจจุบัน @ bdde172)
+> Rev 6 · แก้ล่าสุด 2026-11-26 · แก้โดย นายช่าง · ขอโดย ผู้ใช้ (ตรวจตำแหน่งและ implementation ปัจจุบัน @ b55da6f)
 
 ## Implementation ปัจจุบัน
 
-ตรวจจาก `target/sb-web-school-robot` ที่ commit `bdde172` (สาขา `dev/golf`) รายละเอียด runtime และการตั้งค่าอยู่ใน [service-runtime-001.md](./service-runtime-001.md)
+ตรวจจาก `target/sb-web-school-robot` ที่ commit `b55da6f` (สาขา `dev/golf`) รายละเอียด runtime และการตั้งค่าอยู่ใน [service-runtime-001.md](./service-runtime-001.md)
 
 | ส่วน | ตำแหน่งและเส้นทางการทำงาน |
 |---|---|
 | Desktop Client | [app/main.go](../../../../target/sb-web-school-robot/app/main.go) เปิด Wails และฝัง React frontend จาก `app/frontend/dist` รองรับ Lesson Missions D1–D4, แผนที่ด่าน Island Map, และเรียก typed client ที่ [core/client.ts](../../../../target/sb-web-school-robot/app/frontend/src/core/client.ts) เพื่อเข้าถึง Go host |
 | Block Lab | Host route `block-programming` ไป Mixly สำหรับสร้างโค้ด คอมไพล์ และ Serial monitor โดย `program.upload` เปิดใน route บน Windows |
 | Arm Lab | Host route `robot-control` ไป Zide สำหรับค้นหาอุปกรณ์และควบคุมแขนกล รองรับ 3D Kinematics, จอแสดงพิกัด XYZ, และ Z-floor safety guard ป้องกันแขนกลกระแทกพื้น |
-| Code Lab | Host route `coding-adventure/program.run` ไป demo engine ซึ่งแปลงชุดคำสั่ง DSL แบบจำกัดเป็นคำสั่งสำหรับตัวจำลอง |
-| เว็บครู | [frontend/app/(teacher)](../../../../target/sb-web-school-robot/frontend/app/(teacher)) จัดโครงสร้าง Feature-Based ใน `frontend/features/{auth, curriculum, foundation, management}` มี UI จัดการการเรียนรู้ ตรวจผลงาน และเรียก HTTP ผ่าน [learning-api.ts](../../../../target/sb-web-school-robot/frontend/lib/api/learning-api.ts) |
-| Admin | [frontend/app/(admin)](../../../../target/sb-web-school-robot/frontend/app/(admin)) จัดโครงสร้างใน `frontend/features/{admin, licenses, releases}` มีหน้า TAdmin OTP login แยก และใช้ Admin BFF ส่งคำขอพร้อม `X-Request-Id` ไป Gateway |
-| Backend | [backend/ServiceSchoolBot.slnx](../../../../target/sb-web-school-robot/backend/ServiceSchoolBot.slnx) แยก API, Application, Domain และ Infrastructure ให้บริการ 6 gRPC services อ้าง [Protobuf contracts](../../../../target/sb-web-school-robot/backend/src/ServiceSchoolBot.Infrastructure/Protos/ServiceSchoolBot) (รวม `LessonMissionService`) |
+| Code Lab | **ถอดออกแล้ว** (`92c309c` ถอด UI, `b55da6f` ลบ demo engine) — โฟลเดอร์ `modes/coding-adventure` เหลือเป็นหน้า Lessons/แผนที่บทเรียน ไม่มี engine route |
+| เว็บครู | [frontend/app/(teacher)](../../../../target/sb-web-school-robot/frontend/app/(teacher)) จัดโครงสร้าง Feature-Based ใน `frontend/features/` (19 features เช่น `auth`, `curriculum`, `foundation`, `management`, `teacher-dashboard`, `landing`, `sandbox`, `student`) มี UI จัดการการเรียนรู้ ตรวจผลงาน และเรียก HTTP ผ่าน [learning-api.ts](../../../../target/sb-web-school-robot/frontend/lib/api/learning-api.ts) |
+| Admin | [frontend/app/(admin)](../../../../target/sb-web-school-robot/frontend/app/(admin)) จัดโครงสร้างใน `frontend/features/{admin, admin-audit, admin-dashboard, admin-organizations, licenses, releases}` มีหน้า TAdmin OTP login แยก และใช้ Admin BFF ส่งคำขอพร้อม `X-Request-Id` ไป Gateway |
+| Backend | [backend/ServiceSchoolBot.slnx](../../../../target/sb-web-school-robot/backend/ServiceSchoolBot.slnx) แยก API, Application, Domain และ Infrastructure ให้บริการ 12 gRPC services อ้าง [Protobuf contracts](../../../../target/sb-web-school-robot/backend/src/ServiceSchoolBot.Infrastructure/Protos/ServiceSchoolBot) (รวม `LessonMissionService`) |
 
-การเลือก engine ตรวจจาก [routes.go](../../../../target/sb-web-school-robot/app/internal/engine/routes.go) และ [manager.go](../../../../target/sb-web-school-robot/app/internal/engine/manager.go) ขอบเขตคำสั่ง Code Lab อยู่ใน [demo.go](../../../../target/sb-web-school-robot/app/internal/engine/demo.go)
+การเลือก engine ตรวจจาก [routes.go](../../../../target/sb-web-school-robot/app/internal/engine/routes.go) และ [manager.go](../../../../target/sb-web-school-robot/app/internal/engine/manager.go) (manager ใช้เพียง 2 engine: Zide และ Mixly)
 
 ## ข้อเท็จจริงจากหลักฐานเดิม
 
