@@ -1,0 +1,12 @@
+# Curriculum & study plan room binding (BP1/Course.aspx)
+
+commit: 38aee8450
+db: JabjaiSchoolSingleDB (PostgreSQL), PGGradeDB, PGGradeDBHistory
+tables: public."TCurriculum", public."TPlan", public."TPlanTermSubLevel2", public."TPlanCourse", public."TPlanCourseTerm", public."TTermSubLevel2", public."TTermRoom", public."TTerm", public."TYear", public."TSchedule", public."TTermTimeTable", public."PGTGrade", public."PGTGradeDetail", public."PGTGradeHistory", public."PGTGradeDetailHistory"
+keys: SchoolID, CurriculumId, PlanId, PlanTermSubLevel2Id, nTermSubLevel2, nTerm, nYear, sPlaneID, sScheduleID, nGradeId
+
+- `BP1/Course.aspx` + `BP1/Script/init.js` → `Course.aspx.cs` (`GetPlansByCurriculumId`, `GetPlanDetailsByPlanId`, `GetRoomsByYearAndSubLevels`, `AddOrUpdatePlanDetails` → `UpdatePlan`, `ValidatePlanCourseDeActivation`).
+- Plan room reads & validations (`Course.aspx.cs`, `ServiceHelper.cs`, `PlanRepository.cs`) query `TPlanTermSubLevel2` (`IsActive == true && !cDel`) directly — **never** `VGetPlanRoomLists` (which hardcodes `TTermSubLevel2.nWorkingStatus = 1` and silently hides past-year rooms / bypasses `ValidatePlanRoomDeletion` `ErrorCode 300`).
+- Room dropdown loading in `BP1/Script/init.js` calls `PageMethods.GetRoomsByYearAndSubLevels(nYear, nTSubLevels, includeRoomIds)` → `ServiceHelper.GetRoomsByYearAndSubLevels` → `PlanRoomHelper.FilterAndFormatRooms`: uses `public."TTermRoom"` (`IsDel = false AND IsActive = true` for any term of `nYear`), falling back to legacy `nWorkingStatus = 1 AND nTermSubLevel2Status = '1'` only when no `TTermRoom` rows exist for `(SchoolID, nYear)`, and always keeps `includeRoomIds`.
+- Course capsule deactivation (`BP1/Script/init.js` `switchStatus` → `Course.aspx.cs` `ValidatePlanCourseDeActivation` → `ServiceHelper.cs` `ValidatePlanCourseDeActivation`) returns `M201083` ("ตารางเวลา / เกรด") if **any** of 3 checks hit in order: (1) `JabjaiSchoolSingleDB` `TSchedule` + `TTermTimeTable` (`nPlaneDay != -1 AND cDel IS NULL` — note `cActive = false` only disables attendance scan, soft-delete is `cDel = true` per `App_Logic/deleteDataJSON.ashx.cs`); (2) `PGGradeDB` `PGTGrade` + `PGTGradeDetail` (`cDel = false` with non-zero score); (3) `PGGradeDBHistory` `PGTGradeHistory` + `PGTGradeDetailHistory` (same score filter). Same `PGTGradeDetail.cDel == false` and `TSchedule.cDel == null` rules govern `BP1/courseRegister.aspx.cs` (`returnlist`).
+- Downstream transcript/transfer functions (`GetPlanCourse_V2`, `GetPlanCourseDetails_V3`) check `TPlanTermSubLevel2."IsActive" = true` (not `nWorkingStatus`).

@@ -1,0 +1,47 @@
+{
+  "id": "CS03",
+  "title": "รับสมัคร: เจ้าหน้าที่เปลี่ยนสถานะและมอบตัว",
+  "module": "admission",
+  "changes": [],
+  "size": "large",
+  "stage": "wireframe",
+  "status": "building",
+  "rev": 3,
+  "stale": [],
+  "ds": {
+    "mode": "code",
+    "version": "sb-tech-upgrade-web-system@2ef03a3a6",
+    "snapshotDate": "2026-12-29"
+  },
+  "codeRefs": [
+    "sb-tech-upgrade-web-system@2ef03a3a6"
+  ],
+  "figmaUrl": "",
+  "reviews": [
+    {
+      "rev": 1,
+      "stage": "intake",
+      "result": "approved",
+      "toStage": "wireframe",
+      "note": "แชท: ผู้ใช้: ผ่านทั้ง 4 เคส",
+      "at": "2026-12-29"
+    },
+    {
+      "rev": 1,
+      "stage": "wireframe",
+      "result": "rejected",
+      "toStage": "wireframe",
+      "note": "แชท: ผู้ใช้: ย้ายป้ายและแก้ตาราง (ย้ายป้ายมอบตัวไปคอลัมน์สถานะย้ายเข้าห้องเรียน · ตารางให้ตรงภาพหน้าจริง)",
+      "at": "2026-12-29"
+    },
+    {
+      "rev": 2,
+      "stage": "wireframe",
+      "result": "rejected",
+      "toStage": "wireframe",
+      "note": "แชท: แชท: ผู้ใช้: ก่อนจะสร้าง ตรวจใบสมัคร รู้รึเปล่าว่าระบบเก่ามีหน้านี้อยู่ · ทุกการออกแบบต้องดูก่อนว่าต่อยอดของเดิมได้มั้ย (อนุมัติแผน rev 3 แล้ว)",
+      "at": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29"
+}

@@ -1,0 +1,39 @@
+{
+  "id": "CS05",
+  "title": "ทะเบียนนักเรียน: ชื่อกลาง และเลขประจำตัวนักเรียนเดิม",
+  "module": "students",
+  "changes": [],
+  "size": "large",
+  "stage": "full_frame",
+  "status": "building",
+  "rev": 1,
+  "stale": [],
+  "ds": {
+    "mode": "code",
+    "version": "sb-tech-upgrade-web-system@2ef03a3a6",
+    "snapshotDate": "2026-12-29"
+  },
+  "codeRefs": [
+    "sb-tech-upgrade-web-system@ef7a46e"
+  ],
+  "figmaUrl": "",
+  "reviews": [
+    {
+      "rev": 1,
+      "stage": "intake",
+      "result": "approved",
+      "toStage": "wireframe",
+      "note": "แชท: ผู้ใช้: \"เริ่มตามแผน\" (แผนระบุให้ลงทะเบียนเคสนี้)",
+      "at": "2026-12-29"
+    },
+    {
+      "rev": 1,
+      "stage": "wireframe",
+      "result": "approved",
+      "toStage": "full_frame",
+      "note": "แชท: ผู้ใช้: \"ตอนนี้ design โอเคแล้ว\"",
+      "at": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29"
+}

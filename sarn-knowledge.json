@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 3,
+  "defaultBranch": "main",
+  "parts": [
+    {
+      "name": "standards",
+      "path": "standards",
+      "shared": true,
+      "description": "Shared UX/UI standards (DF, PT, A11Y, H, UD, UI, HIG, case-contract) and SARN Knowledge v3 engineering rules across all orgs"
+    },
+    {
+      "name": "products",
+      "path": "products",
+      "shared": false,
+      "description": "Uniform v3 product hubs: context, brand, ADRs, architecture, active UX cases, and domain modules"
+    },
+    {
+      "name": "initiatives",
+      "path": "initiatives",
+      "shared": false,
+      "description": "Cross-product initiatives and TOR tracking (bangkok, pattaya, samui)"
+    },
+    {
+      "name": "repos",
+      "path": "repos",
+      "shared": false,
+      "description": "Code repository entrypoints, coding patterns, and domain flow maps verified by sarn map"
+    }
+  ],
+  "exclude": [
+    "_templates/**",
+    "**/source/**",
+    "**/upload/**",
+    "**/assets/**",
+    "**/history/**",
+    ".claude/**",
+    ".agents/**",
+    ".codex/**",
+    ".opencode/**",
+    ".zcode/**"
+  ]
+}

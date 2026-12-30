@@ -1,0 +1,74 @@
+# ขอบเขตโมดูล
+
+## Implementation ปัจจุบัน
+
+ตรวจจาก `target/sb-web-school-robot` ที่ commit `b55da6f` (สาขา `dev/golf`) รายละเอียด runtime และการตั้งค่าอยู่ใน [service-runtime-001.md](./service-runtime-001.md)
+
+| ส่วน | ตำแหน่งและเส้นทางการทำงาน |
+|---|---|
+| Desktop Client | app/main.go เปิด Wails และฝัง React frontend จาก `app/frontend/dist` รองรับ Lesson Missions D1–D4, แผนที่ด่าน Island Map, และเรียก typed client ที่ core/client.ts เพื่อเข้าถึง Go host |
+| Block Lab | Host route `block-programming` ไป Mixly สำหรับสร้างโค้ด คอมไพล์ และ Serial monitor โดย `program.upload` เปิดใน route บน Windows |
+| Arm Lab | Host route `robot-control` ไป Zide สำหรับค้นหาอุปกรณ์และควบคุมแขนกล รองรับ 3D Kinematics, จอแสดงพิกัด XYZ, และ Z-floor safety guard ป้องกันแขนกลกระแทกพื้น |
+| Code Lab | **ถอดออกแล้ว** (`92c309c` ถอด UI, `b55da6f` ลบ demo engine) — โฟลเดอร์ `modes/coding-adventure` เหลือเป็นหน้า Lessons/แผนที่บทเรียน ไม่มี engine route |
+| เว็บครู | [frontend/app/(teacher)](../../../../repos/sb-web-school-robot/INDEX.md/frontend/app/(teacher)) จัดโครงสร้าง Feature-Based ใน `frontend/features/` (19 features เช่น `auth`, `curriculum`, `foundation`, `management`, `teacher-dashboard`, `landing`, `sandbox`, `student`) มี UI จัดการการเรียนรู้ ตรวจผลงาน และเรียก HTTP ผ่าน learning-api.ts |
+| Admin | [frontend/app/(admin)](../../../../repos/sb-web-school-robot/INDEX.md/frontend/app/(admin)) จัดโครงสร้างใน `frontend/features/{admin, admin-audit, admin-dashboard, admin-organizations, licenses, releases}` มีหน้า TAdmin OTP login แยก และใช้ Admin BFF ส่งคำขอพร้อม `X-Request-Id` ไป Gateway |
+| Backend | backend/ServiceSchoolBot.slnx แยก API, Application, Domain และ Infrastructure ให้บริการ 12 gRPC services อ้าง Protobuf contracts (รวม `LessonMissionService`) |
+
+การเลือก engine ตรวจจาก routes.go และ manager.go (manager ใช้เพียง 2 engine: Zide และ Mixly)
+
+## ข้อเท็จจริงจากหลักฐานเดิม
+
+Frontend แยกหน้า Lessons, CodeLab, Blocks และ Robot ออกจากกัน โดย AppView render คนละ entry ส่วน engine manager ใช้สอง engine ไม่ใช่สอง product modes ข้อเท็จจริงนี้อ้างหลักฐานเดิมท้ายไฟล์
+
+## ขอบเขตและสัญญาตามแบบ
+
+ตารางและผังในส่วนนี้อ้างการออกแบบรุ่นเดิมก่อนย้าย repository ตารางด้านบนใช้ดูตำแหน่งและการเลือก engine ในโค้ดปัจจุบัน
+
+| Product/หน้า | View ตามแบบเดิม | Host/store mode | Engine ตามแบบเดิม |
+|---|---|---|---|
+| Block Lab | block-programming | block-programming | demo |
+| Arm Lab | robot-control | robot-control | zide |
+| Code Lab | code-lab | coding-adventure | demo |
+| Lessons | coding-adventure + block/arm/code | อ้าง product mode ของภารกิจ | เลือกตามงาน ไม่เป็น engine ใหม่ |
+
+Product mode ใน API ใหม่เป็น `block|arm|code`; host เป็นเจ้าของ mapping ข้างต้น ห้าม rename store เก่าเป็น `code-lab` โดยไม่มี migration
+
+```text
+React: Lessons / Labs / Projects / Identity
+             ↓ core/client.ts
+Go Host: LicenseGate / Session / Projects / Robot lifecycle / Updates
+             ├─ local files + OS credential store
+             ├─ trusted manager → demo | zide → platform transport
+             └─ HTTPS → HTTP API Gateway → SchoolBot gRPC service → API → Application → Domain
+                                 ↑
+                    Persistence / Identity / Signer / Grader adapters
+```
+
+| ขอบเขต | สัญญา |
+|---|---|
+| Frontend | แสดงข้อมูลและผูก handlers; ไม่เข้าถึง DB, shell, private keys หรือเลือก executable |
+| Host | ตรวจสิทธิ์ทุก operation, เก็บ credential, เลือก local/cloud, serialize robot lifecycle |
+| Engine | ตรวจ payload ซ้ำ, bounded execution; stdout เป็น protocol; ไม่มี login/DB |
+| API | ตรวจ identity, school, ownership, license binding และส่ง coded errors |
+| Application | orchestration/transactions ผ่าน ports; ไม่ขึ้นกับ ASP.NET/Infrastructure |
+| Domain | invariants ของ license, project revision, learning และ release |
+| Infrastructure | repositories ของ 4 DB เดิม, legacy credential/profile adapters, session store, signer และ grader; ไม่แก้ Academic generated entities |
+| Platform | Windows/Darwin transport และ credential adapters; ไม่แตก business rules ตาม OS |
+
+[มติ 010 (ใช้ข้อมูล Login/User ที่มีอยู่แล้ว)](../adr/decisions-010.md) และ [มติ 011 (ใช้ฐานข้อมูลเดิมทั้ง 4 ตัวร่วมกับ SchoolBot)](../adr/decisions-011.md) อ้างตำแหน่ง backend ใน repo เดิม แบบแยก C# API, Application, Domain และ Infrastructure ซึ่งเชื่อมผ่าน ports ตามแบบ Desktop เรียก HTTPS ไปยัง HTTP API Gateway (`sb-api-gateway`) แล้ว Gateway ส่ง gRPC ต่อให้ SchoolBot ส่วน browser ใช้ same-origin BFF (Backend for Frontend) ก่อนเข้า Gateway
+
+สัญญาเรื่อง session, directory, authorization และการใช้ HTTP Login ของ Gateway อยู่ใน [DES-004](../modules/app-shell/build/contracts/des-004.md), DES-012 และ [Gateway integration](../modules/app-shell/build/contracts/gateway-integration-001.md) หลักฐานของ repo ปัจจุบันครอบคลุมฝั่ง SchoolBot ส่วนเส้นทางที่ผ่าน Gateway และระบบยืนยันตัวตนภายนอกต้องตรวจจาก integration ที่รันจริง
+
+Login ไม่ activate License; License ไม่สร้างบัญชีหรือสิทธิ์ครู Offline entitlement เปิด local runtime ได้ แต่ไม่ใช้แทน user token ของ Cloud
+
+Sample อยู่ใน namespace และ execution path แยก ไม่เขียนผลเรียนจริงหรือเรียก hardware/API จริง ข้อมูลที่แชร์ข้ามโหมดมีเพียงโครงงานตามเจ้าของ, curriculum reference และบริการกลาง ไม่แชร์สถานะการเชื่อมต่อจาก sample
+
+ทางเลือก: คง modular monolith กับ engine เดิม; ปัดตก microservices และ engine ต่อหนึ่งหน้า เพราะเพิ่ม deployment/contract โดยไม่มีความต้องการรองรับ
+
+## หลักฐาน
+
+- `app/frontend/src/app/appData.tsx:17`
+- `AppView.tsx:247`
+- `app/internal/engine/manager.go:43`
+
+สามรายการด้านบนเป็นหลักฐานของฉบับก่อน ส่วนลิงก์ในหัวข้อ Implementation ปัจจุบันอ้าง checkout ที่ commit `bdde172` ณ 2026-11-09
