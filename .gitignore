@@ -1,0 +1,25 @@
+# Generated UX/Case artifacts (rebuilt by `sarn case dashboard` / `sarn case sync`)
+**/cases/dashboard.html
+**/cases/changes.json
+
+# Generated TOR Excel exports (rebuilt by `sarn tor sheet|mapping-xlsx|by-menu-xlsx|dev-tracker-xlsx`)
+**/rounds/*/*.xlsx
+initiatives/tor/*/TOR-*.xlsx
+
+# Local locks, scratch, runner artifacts & OS junk
+**/.*.lock
+**/.workflow/
+**/*.db
+**/*.log
+.DS_Store
+Thumbs.db
+
+# Prevent heavy raw media & AI tool configs from entering pure-docs repo
+**/*.mp4
+**/*.mov
+**/*.zip
+.claude/
+.agents/
+.codex/
+.opencode/
+.zcode/

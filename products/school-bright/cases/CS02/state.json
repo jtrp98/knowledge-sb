@@ -1,0 +1,71 @@
+{
+  "id": "CS02",
+  "title": "รับสมัคร: ฟอร์มสมัคร สถานะ และส่งเอกสารเพิ่ม",
+  "module": "admission",
+  "changes": [],
+  "size": "large",
+  "stage": "wireframe",
+  "status": "review",
+  "rev": 6,
+  "stale": [],
+  "ds": {
+    "mode": "code",
+    "version": "sb-tech-upgrade-web-system@2ef03a3a6",
+    "snapshotDate": "2026-12-29"
+  },
+  "codeRefs": [
+    "sb-tech-upgrade-web-system@2ef03a3a6"
+  ],
+  "figmaUrl": "",
+  "reviews": [
+    {
+      "rev": 1,
+      "stage": "intake",
+      "result": "approved",
+      "toStage": "wireframe",
+      "note": "แชท: ผู้ใช้: ผ่านทั้ง 4 เคส",
+      "at": "2026-12-29"
+    },
+    {
+      "rev": 1,
+      "stage": "wireframe",
+      "result": "rejected",
+      "toStage": "wireframe",
+      "note": "แชท: ผู้ใช้: ระบุว่าส่วนไหนที่เพิ่มใหม่ · เพิ่มด้วยว่าสิ่งที่แก้ไขอันไหน อยู่ที่ TOR ข้อไหน · ภาพหน้าเดิมต้องตรงของจริง",
+      "at": "2026-12-29"
+    },
+    {
+      "rev": 2,
+      "stage": "wireframe",
+      "result": "rejected",
+      "toStage": "wireframe",
+      "note": "แชท: ผู้ใช้: ทำที่เปิดปิดคำอธิบาย · การอธิบายต้องไม่ปนกับ UI จริงที่ส่งมอบ และเปิดปิดแล้วบรรทัดต้องไม่เคลื่อน · ชื่อฟิลด์ตัวอย่างไม่สื่อ ไม่เห็นภาพสุดท้าย",
+      "at": "2026-12-29"
+    },
+    {
+      "rev": 3,
+      "stage": "wireframe",
+      "result": "rejected",
+      "toStage": "wireframe",
+      "note": "แชท: ผู้ใช้: ออกแบบแค่ขั้นต่ำของ TOR ตัดของที่เสนอเพิ่มทั้ง 6 เรื่อง (ปุ่มดูโรงเรียนที่เปิดรับ, บันทึกแล้ว, บอกว่าต้องกรอกเท่าไร, บอกว่าส่งแล้วแก้เองไม่ได้, หน้าต่างยืนยันก่อนส่งเอกสาร, เตือนก่อนเปลี่ยนชั้น)",
+      "at": "2026-12-29"
+    },
+    {
+      "rev": 4,
+      "stage": "wireframe",
+      "result": "rejected",
+      "toStage": "wireframe",
+      "note": "แชท: แชท: ผู้ใช้: หน้าระเบียบการอยู่หลัง login ถูกแล้ว แต่ต้องกดกรอกใบสมัครก่อนถึงจะเข้าหน้าขั้นที่ 1 (เทียบภาพหน้าจริง)",
+      "at": "2026-12-29"
+    },
+    {
+      "rev": 5,
+      "stage": "wireframe",
+      "result": "paused",
+      "toStage": "wireframe",
+      "note": "พักเพื่อแก้ปุ่มดาวน์โหลดล้นขอบบนมือถือ",
+      "at": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29"
+}

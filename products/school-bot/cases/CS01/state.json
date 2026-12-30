@@ -1,0 +1,22 @@
+{
+  "id": "CS01",
+  "title": "Block Lab: ไอคอนและการ์ดข้อมูลเซนเซอร์ (BT-100)",
+  "module": "block-lab",
+  "changes": [],
+  "size": "large",
+  "stage": "intake",
+  "status": "building",
+  "rev": 1,
+  "stale": [],
+  "ds": {
+    "mode": "artifact+code",
+    "version": "",
+    "snapshotDate": ""
+  },
+  "codeRefs": [
+    "sb-web-school-robot@0d2a41e602"
+  ],
+  "figmaUrl": "",
+  "reviews": [],
+  "updated": "2026-12-29"
+}
